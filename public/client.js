@@ -694,8 +694,28 @@ socket.on('maitre_code', (code) => {
   }
 });
 
+// Actualiser le statut de connexion dans les tableaux de jeu et de résultats.
+function actualiserStatutsConnexion(joueurs) {
+  joueurs.forEach(joueur => {
+    const ligne = document.querySelector(
+      `[data-joueur-id="${joueur.joueurId}"]`
+    );
+
+    if (!ligne) return;
+
+    const statut = ligne.querySelector('.connection-status');
+
+    if (!statut) return;
+
+    statut.textContent = joueur.connecte ? '' : ' (Déconnecté)';
+    statut.style.color = '#ff5c5c';
+  });
+}
+
 socket.on('players', (joueurs) => {
   joueursLobby = joueurs;
+  // Actualiser les statuts dans les tableaux de jeu et de résultats.
+  actualiserStatutsConnexion(joueurs);
   // Affichage de la liste des joueurs dans le lobby d'attente.
   // Les joueurs déconnectés ne doivent pas apparaître dans cette phase.
   const joueursAffiches = isQuizzStarted
@@ -1058,7 +1078,7 @@ socket.on('afficher_question', ({ question, index, total, joueurs, themeImages }
   // Génération du tableau joueurs
   const tbody = document.getElementById('jeuJoueursTbody');
   tbody.innerHTML = joueurs.map((j, idx) =>
-    `<tr>    
+    `<tr data-joueur-id="${j.joueurId || ''}">    
       <td class="col-statut"
           style="text-align:center; font-size:2em; font-weight:900;
                 line-height:1; padding:10px 8px;
@@ -1072,6 +1092,9 @@ socket.on('afficher_question', ({ question, index, total, joueurs, themeImages }
         <div style="display:flex;align-items:center;gap:12px;">
           <img src="${j.avatar}" class="avatar-maitre" style="width:54px;height:54px;margin:0;">
           <span class="player-name">${j.pseudo}</span>
+          <span class="connection-status" style="color:#ff5c5c;">
+            ${j.connecte ? '' : ' (Déconnecté)'}
+          </span>
         </div>
       </td>
       <td class="col-reponse"
@@ -2243,7 +2266,7 @@ socket.on('quizz_termine', ({
     }).join('');
 
     return `
-      <tr>
+      <tr data-joueur-id="${joueur.joueurId || ''}">
         <td style="
           width:42px;
           padding:10px 4px;
@@ -2292,6 +2315,9 @@ socket.on('quizz_termine', ({
                 font-size:1.4em;
               "
             >${echapperHTML(joueur.pseudo)}</span>
+            <span class="connection-status" style="color:#ff5c5c; font-size:0.8em;">
+              ${joueur.connecte ? '' : ' (Déconnecté)'}
+            </span>
           </div>
         </td>
 
