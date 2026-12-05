@@ -122,12 +122,12 @@ window.onload = () => {
       <h2 style="text-align:center; margin-bottom:18px;">Paramètres de partie</h2>
       <div style="
         display:grid;
-        grid-template-columns:minmax(0, 1fr) 16px 70px auto;
+        grid-template-columns:minmax(0, 1fr) 16px minmax(0, 1fr);
         align-items:center;
         column-gap:10px;
         row-gap:14px;
         width:100%;
-        max-width:540px;
+        max-width:700px;
         margin:0 auto 28px;
       ">
         <label for="nbQuestions" style="
@@ -138,16 +138,16 @@ window.onload = () => {
           Nombre de questions
         </label>
         <span style="text-align:center;">:</span>
-        <input
-          type="number"
-          id="nbQuestions"
-          min="1"
-          max="99"
-          value="10"
-          style="width:65px; box-sizing:border-box; font-size:1.1em; text-align:center;"
-        >
-        <span></span>
-
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input
+            type="number"
+            id="nbQuestions"
+            min="1"
+            max="99"
+            value="10"
+            style="width:65px; box-sizing:border-box; font-size:1.1em; text-align:center;"
+          >
+        </div>
         <label for="dureeSaisie" style="
           text-align:right;
           font-weight:bold;
@@ -155,16 +155,17 @@ window.onload = () => {
           Temps de réponse
         </label>
         <span style="text-align:center;">:</span>
-        <input
-          type="number"
-          id="dureeSaisie"
-          min="1"
-          max="300"
-          value="40"
-          style="width:65px; box-sizing:border-box; font-size:1.1em; text-align:center;"
-        >
-        <span>secondes</span>
-
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input
+            type="number"
+            id="dureeSaisie"
+            min="1"
+            max="300"
+            value="40"
+            style="width:65px; box-sizing:border-box; font-size:1.1em; text-align:center;"
+          >
+          <span>secondes</span>
+        </div>
         <label for="dureeBonus" style="
           text-align:right;
           font-weight:bold;
@@ -172,15 +173,17 @@ window.onload = () => {
           Temps bonus (Podium / Espion)
         </label>
         <span style="text-align:center;">:</span>
-        <input
-          type="number"
-          id="dureeBonus"
-          min="1"
-          max="300"
-          value="15"
-          style="width:65px; box-sizing:border-box; font-size:1.1em; text-align:center;"
-        >
-        <span>secondes</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input
+            type="number"
+            id="dureeBonus"
+            min="1"
+            max="300"
+            value="15"
+            style="width:65px; box-sizing:border-box; font-size:1.1em; text-align:center;"
+          >
+          <span>secondes</span>
+        </div>
       </div>
       <div style="border:2px solid #3855d6; border-radius:12px; padding:18px 16px; max-width:340px; background:#191b1f;">
         <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">Choix des thèmes</div>
