@@ -24,6 +24,7 @@ let themeImages = {};
 let roundAnswer = "";
 let roundComplement = "";
 let currentLobbyCode = null; // Pour page joueur
+let pseudoRechercheEnCours = null;
 let joueurResponseSent = "";
 let timerInterval = null;
 let historiqueImporte = [];
@@ -50,6 +51,125 @@ function supprimerJetonReconnexion(code, pseudo) {
   if (!code || !pseudo) return;
 
   localStorage.removeItem(cleJetonReconnexion(code, pseudo));
+}
+
+// Ouvrir le parcours habituel de connexion d'un joueur.
+function ouvrirPageJoueur(pseudo, code = '') {
+  pseudoInput.value = pseudo;
+
+  homePage.style.display = "none";
+  joueurPage.style.display = "flex";
+
+  // Préremplir le code si le joueur a choisi un lobby existant.
+  codeInput.value = code;
+
+  socket.emit('requestNormalAvatars');
+
+  isQuizzStarted = false;
+  btnRetourJoueur.style.display = "inline-block";
+  codeInput.style.display = "";
+  errorCodeDiv.style.display = "";
+  labelInput.style.display = "";
+}
+
+// Afficher les lobbies retrouvés pour ce pseudo.
+function afficherChoixReconnexion(pseudo, lobbiesTrouves) {
+  const overlay = document.createElement('div');
+
+  overlay.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:10000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    box-sizing:border-box;
+    background:rgba(0,0,0,0.8);
+  `;
+
+  const fenetre = document.createElement('div');
+
+  fenetre.style.cssText = `
+    width:100%;
+    max-width:420px;
+    max-height:80vh;
+    overflow-y:auto;
+    box-sizing:border-box;
+    padding:28px;
+    border:2px solid #3855d6;
+    border-radius:16px;
+    background:#191b1f;
+    color:#fff;
+    text-align:center;
+  `;
+
+  const titre = document.createElement('h2');
+  titre.textContent = 'Parties retrouvées';
+
+  const description = document.createElement('p');
+  description.textContent =
+    `Le pseudo "${pseudo}" est déjà associé à une ou plusieurs parties.`;
+
+  const liste = document.createElement('div');
+
+  liste.style.cssText = `
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin:24px 0;
+  `;
+
+  // Ajouter un bouton pour chaque lobby retrouvé.
+  lobbiesTrouves.forEach(lobby => {
+    const bouton = document.createElement('button');
+
+    bouton.textContent = `Rejoindre la partie ${lobby.code}`;
+    bouton.style.width = '100%';
+
+    bouton.onclick = () => {
+      overlay.remove();
+      ouvrirPageJoueur(pseudo, lobby.code);
+    };
+
+    liste.appendChild(bouton);
+  });
+
+  // Proposer de rejoindre un autre lobby normalement.
+  const boutonNouvellePartie = document.createElement('button');
+
+  boutonNouvellePartie.textContent = 'Nouvelle partie';
+  boutonNouvellePartie.style.cssText = `
+    width:100%;
+    margin-top:8px;
+    background:#3855d6;
+  `;
+
+  boutonNouvellePartie.onclick = () => {
+    overlay.remove();
+    ouvrirPageJoueur(pseudo);
+  };
+
+  const boutonAnnuler = document.createElement('button');
+
+  boutonAnnuler.textContent = 'Annuler';
+  boutonAnnuler.style.cssText = `
+    width:100%;
+    margin-top:12px;
+  `;
+
+  boutonAnnuler.onclick = () => {
+    overlay.remove();
+  };
+
+  fenetre.appendChild(titre);
+  fenetre.appendChild(description);
+  fenetre.appendChild(liste);
+  fenetre.appendChild(boutonNouvellePartie);
+  fenetre.appendChild(boutonAnnuler);
+
+  overlay.appendChild(fenetre);
+  document.body.appendChild(overlay);
 }
 
 // Formater un nombre avec des espaces entre les milliers.
@@ -515,17 +635,42 @@ socket.on('players', (joueurs) => {
 
 btnJoueur.onclick = () => {
   const pseudo = pseudoInput.value.trim();
-  if (pseudo.length > 0) {
-    homePage.style.display = "none";
-    joueurPage.style.display = "flex";
-    socket.emit('requestNormalAvatars');
-    isQuizzStarted = false;
-    btnRetourJoueur.style.display = "inline-block";
-    codeInput.style.display = "";
-    errorCodeDiv.style.display = "";
-    labelInput.style.display = "";
-  } else { alert("Entrez un pseudo avant de jouer !"); return; }
+
+  if (pseudo.length === 0) {
+    alert("Entrez un pseudo avant de jouer !");
+    return;
+  }
+
+  // Éviter de lancer plusieurs recherches simultanément.
+  if (pseudoRechercheEnCours !== null) {
+    return;
+  }
+
+  pseudoRechercheEnCours = pseudo;
+  btnJoueur.disabled = true;
+
+  // Rechercher les parties déjà associées à ce pseudo.
+  socket.emit('rechercher_lobbies_joueur', { pseudo });
 };
+
+socket.on('resultat_recherche_lobbies', (lobbiesTrouves) => {
+  if (pseudoRechercheEnCours === null) {
+    return;
+  }
+
+  const pseudo = pseudoRechercheEnCours;
+
+  pseudoRechercheEnCours = null;
+  btnJoueur.disabled = false;
+
+  if (lobbiesTrouves && lobbiesTrouves.length > 0) {
+    // Une ou plusieurs parties existent déjà pour ce pseudo.
+    afficherChoixReconnexion(pseudo, lobbiesTrouves);
+  } else {
+    // Aucun résultat : conserver le parcours habituel.
+    ouvrirPageJoueur(pseudo);
+  }
+});
 
 socket.on('normalAvatars', (avatarFiles) => {
   if (!isQuizzStarted) {
