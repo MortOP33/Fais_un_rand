@@ -21,6 +21,7 @@ let isQuizzStarted = false;
 
 let btnRetour, btnCreerPartie, parametresPage, btnRetourJoueur, btnDemarrer, pageJeuMaitre;
 let themeImages = {};
+let joueursLobby = [];
 let roundAnswer = "";
 let roundComplement = "";
 let currentLobbyCode = null; // Pour page joueur
@@ -282,6 +283,22 @@ window.onload = () => {
       maitrePage.style.display = "none";
       parametresPage.style.display = "flex";
       isQuizzStarted = true;
+
+      // Afficher immédiatement la dernière liste connue.
+      const configurationPlayersList =
+        document.getElementById('configurationPlayersList');
+
+      if (configurationPlayersList) {
+        configurationPlayersList.innerHTML = joueursLobby.map(p =>
+          `<li class="player-item">
+            <img src="${p.avatar || ''}" class="avatar-maitre" alt="" />
+            <span class="player-name" style="color:${p.connecte ? '#fff' : '#ff5c5c'};">
+              ${p.pseudo}${p.connecte ? '' : ' (Déconnecté)'}
+            </span>
+          </li>`
+        ).join('');
+      }
+
       socket.emit('quizz_started', { code: maitreCode });
     };
 
@@ -369,6 +386,20 @@ window.onload = () => {
           >
           <span>secondes</span>
         </div>
+      </div>
+      <div style="border:2px solid #3855d6; border-radius:12px; padding:18px 16px; max-width:340px; background:#191b1f; margin-bottom:20px;">
+        <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">
+          Joueurs du lobby
+        </div>
+        <ul id="configurationPlayersList" style="
+          list-style:none;
+          padding:0;
+          margin:0;
+        "></ul>
+      </div>
+      <div style="border:2px solid #3855d6; border-radius:12px; padding:18px 16px; max-width:340px; background:#191b1f;">
+        <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">Choix des thèmes</div>
+        <div id="themesList"></div>
       </div>
       <div style="border:2px solid #3855d6; border-radius:12px; padding:18px 16px; max-width:340px; background:#191b1f;">
         <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">Choix des thèmes</div>
@@ -668,15 +699,45 @@ socket.on('maitre_code', (code) => {
 });
 
 socket.on('players', (joueurs) => {
-  playersList.innerHTML = joueurs.map(p =>
+  joueursLobby = joueurs;
+  // Affichage de la liste des joueurs dans le lobby d'attente.
+  // Les joueurs déconnectés ne doivent pas apparaître dans cette phase.
+  const joueursAffiches = isQuizzStarted
+    ? joueurs
+    : joueurs.filter(j => j.connecte);
+
+  playersList.innerHTML = joueursAffiches.map(p =>
     `<li class="player-item">
       <img src="${p.avatar || ''}" class="avatar-maitre" alt="" />
-      <span class="player-name">${p.pseudo}</span>
+      <span class="player-name" style="color:${p.connecte ? '#fff' : '#ff5c5c'};">
+        ${p.pseudo}${p.connecte ? '' : ' (Déconnecté)'}
+      </span>
     </li>`
   ).join('');
+
+  // Actualiser également la liste dédiée dans la configuration.
+  const configurationPlayersList =
+    document.getElementById('configurationPlayersList');
+
+  if (configurationPlayersList) {
+    configurationPlayersList.innerHTML = joueurs.map(p =>
+      `<li class="player-item">
+        <img src="${p.avatar || ''}" class="avatar-maitre" alt="" />
+        <span class="player-name" style="color:${p.connecte ? '#fff' : '#ff5c5c'};">
+          ${p.pseudo}${p.connecte ? '' : ' (Déconnecté)'}
+        </span>
+      </li>`
+    ).join('');
+  }
+
+  // Le bouton de création dépend du nombre de joueurs connectés.
   if (btnCreerPartie) {
-    btnCreerPartie.disabled = joueurs.length < 2;
-    btnCreerPartie.classList.toggle('disabled-btn', btnCreerPartie.disabled);
+    const nbJoueursConnectes = joueurs.filter(j => j.connecte).length;
+    btnCreerPartie.disabled = nbJoueursConnectes < 2;
+    btnCreerPartie.classList.toggle(
+      'disabled-btn',
+      btnCreerPartie.disabled
+    );
   }
 });
 
