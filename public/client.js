@@ -120,39 +120,67 @@ window.onload = () => {
         LOBBY : <span id="lobbyCodeParametres"></span>
       </div>
       <h2 style="text-align:center; margin-bottom:18px;">Paramètres de partie</h2>
-      <div style="margin-bottom:22px; display:flex; align-items:center; gap:10px;">
-        <label for="nbQuestions" style="font-size:1.2em; font-weight:bold;">Nombre de questions&nbsp;:</label>
-        <input type="number" id="nbQuestions" min="1" max="99" value="10" style="width:60px; font-size:1.15em; text-align:center;">
-      </div>
-      <div style="margin-bottom:22px; display:flex; flex-direction:column; gap:12px;">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <label for="dureeSaisie" style="font-weight:bold;">
-            Temps de réponse :
-          </label>
-          <input
-            type="number"
-            id="dureeSaisie"
-            min="1"
-            max="300"
-            value="40"
-            style="width:65px; font-size:1.1em; text-align:center;"
-          >
-          <span>secondes</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <label for="dureeBonus" style="font-weight:bold;">
-            Temps bonus (Podium / Espion) :
-          </label>
-          <input
-            type="number"
-            id="dureeBonus"
-            min="1"
-            max="300"
-            value="15"
-            style="width:65px; font-size:1.1em; text-align:center;"
-          >
-          <span>secondes</span>
-        </div>
+      <div style="
+        display:grid;
+        grid-template-columns:minmax(0, 1fr) 16px 70px auto;
+        align-items:center;
+        column-gap:10px;
+        row-gap:14px;
+        width:100%;
+        max-width:540px;
+        margin:0 auto 28px;
+      ">
+        <label for="nbQuestions" style="
+          text-align:right;
+          font-size:1.1em;
+          font-weight:bold;
+        ">
+          Nombre de questions
+        </label>
+        <span style="text-align:center;">:</span>
+        <input
+          type="number"
+          id="nbQuestions"
+          min="1"
+          max="99"
+          value="10"
+          style="width:65px; box-sizing:border-box; font-size:1.1em; text-align:center;"
+        >
+        <span></span>
+
+        <label for="dureeSaisie" style="
+          text-align:right;
+          font-weight:bold;
+        ">
+          Temps de réponse
+        </label>
+        <span style="text-align:center;">:</span>
+        <input
+          type="number"
+          id="dureeSaisie"
+          min="1"
+          max="300"
+          value="40"
+          style="width:65px; box-sizing:border-box; font-size:1.1em; text-align:center;"
+        >
+        <span>secondes</span>
+
+        <label for="dureeBonus" style="
+          text-align:right;
+          font-weight:bold;
+        ">
+          Temps bonus (Podium / Espion)
+        </label>
+        <span style="text-align:center;">:</span>
+        <input
+          type="number"
+          id="dureeBonus"
+          min="1"
+          max="300"
+          value="15"
+          style="width:65px; box-sizing:border-box; font-size:1.1em; text-align:center;"
+        >
+        <span>secondes</span>
       </div>
       <div style="border:2px solid #3855d6; border-radius:12px; padding:18px 16px; max-width:340px; background:#191b1f;">
         <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">Choix des thèmes</div>

@@ -1044,7 +1044,7 @@ io.on('connection', (socket) => {
 
     if (
       !lobby ||
-      !['saisie', 'resaisiePodium'].includes(lobby.manche.phase)
+      !['saisie', 'resaisieBonus'].includes(lobby.manche.phase)
     ) return;
 
     const joueur = lobby.joueurs.find(j => j.socketId === socket.id);
@@ -1062,11 +1062,27 @@ io.on('connection', (socket) => {
         return;
       }
 
+      // Remplacer la réponse précédente.
       lobby.manche.reponses[socket.id] = {
         reponse: String(reponse).trim(),
         valide: true
       };
 
+      // Mettre à jour immédiatement les joueurs Espion
+      // qui observent ce joueur.
+      notifierEspion(
+        lobby,
+        socket.id,
+        lobby.manche.reponses[socket.id].reponse
+      );
+
+      // Actualiser le statut de réponse sur l'écran du maître.
+      io.to(lobby.maitreId).emit('statut_reponse', {
+        pseudo: joueur.pseudo,
+        valide: true
+      });
+
+      // Ne pas arrêter le chronomètre bonus prématurément.
       return;
     }
 
