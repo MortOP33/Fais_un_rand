@@ -124,6 +124,36 @@ window.onload = () => {
         <label for="nbQuestions" style="font-size:1.2em; font-weight:bold;">Nombre de questions&nbsp;:</label>
         <input type="number" id="nbQuestions" min="1" max="99" value="10" style="width:60px; font-size:1.15em; text-align:center;">
       </div>
+      <div style="margin-bottom:22px; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <label for="dureeSaisie" style="font-weight:bold;">
+            Temps de réponse :
+          </label>
+          <input
+            type="number"
+            id="dureeSaisie"
+            min="1"
+            max="300"
+            value="40"
+            style="width:65px; font-size:1.1em; text-align:center;"
+          >
+          <span>secondes</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <label for="dureeBonus" style="font-weight:bold;">
+            Temps bonus (Podium / Espion) :
+          </label>
+          <input
+            type="number"
+            id="dureeBonus"
+            min="1"
+            max="300"
+            value="15"
+            style="width:65px; font-size:1.1em; text-align:center;"
+          >
+          <span>secondes</span>
+        </div>
+      </div>
       <div style="border:2px solid #3855d6; border-radius:12px; padding:18px 16px; max-width:340px; background:#191b1f;">
         <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">Choix des thèmes</div>
         <div id="themesList"></div>
@@ -238,6 +268,12 @@ window.onload = () => {
     btnDemarrer = parametresPage.querySelector('#btnDemarrer');
     btnDemarrer.onclick = () => {
       const nbQuestions = parseInt(document.getElementById('nbQuestions').value) || 10;
+      const dureeSaisie = parseInt(
+        document.getElementById('dureeSaisie').value
+      ) || 40;
+      const dureeBonus = parseInt(
+        document.getElementById('dureeBonus').value
+      ) || 15;
       const themesCodes = [
         "DATES",
         "GEOGRAPHIE",
@@ -259,7 +295,9 @@ window.onload = () => {
         code: maitreCode,
         nbQuestions,
         themes: themesChecked,
-        historiqueIds: historiqueImporte
+        historiqueIds: historiqueImporte,
+        dureeSaisie,
+        dureeBonus
       });
       parametresPage.style.display = "none";
       createPageJeuMaitre();
@@ -688,15 +726,17 @@ socket.on('debut_saisie', ({ duree }) => {
   });
 });
 
-// --- Début de la seconde phase du joker Podium ---
-socket.on('debut_resaisie_podium', ({
+
+// --- Début de la phase bonus Podium / Espion ---
+socket.on('debut_resaisie_bonus', ({
   duree,
   debutResaisie,
   autorise,
+  joker,
   rang
 }) => {
 
-  // Cas du maître : lancer le chronomètre de 15 secondes.
+  // Cas du maître : démarrer le chronomètre.
   if (autorise === undefined) {
     displayTimer(duree, () => {
       // Le serveur gère la clôture effective.
@@ -704,8 +744,7 @@ socket.on('debut_resaisie_podium', ({
     return;
   }
 
-  // Cas d'un joueur sans le joker Podium :
-  // afficher uniquement son avatar et son pseudo.
+  // Cas d'un joueur sans joker donnant accès au bonus.
   if (!autorise) {
     if (timerInterval !== null) {
       clearInterval(timerInterval);
@@ -732,21 +771,24 @@ socket.on('debut_resaisie_podium', ({
     return;
   }
 
-  // Cas d'un joueur ayant choisi le joker Podium.
-  // Conserver le formulaire et afficher son rang initial.
+  // Cas d'un joueur Podium ou Espion.
   const zoneJokers = document.getElementById('zoneJokers');
-  const infoJoker = document.getElementById('infoJoker');
   const popupEspion = document.getElementById('popupEspion');
+  const infoJoker = document.getElementById('infoJoker');
   const champReponse = document.getElementById('champReponseJoueur');
 
   if (zoneJokers) zoneJokers.remove();
   if (popupEspion) popupEspion.remove();
 
-  if (infoJoker) {
+  // Le joueur Podium conserve son classement initial.
+  if (joker === 'podium' && infoJoker) {
     const rangTexte = rang === 1 ? '1er' : `${rang}ème`;
     infoJoker.textContent = `Vous étiez ${rangTexte}`;
     infoJoker.style.display = 'flex';
   }
+
+  // Le joueur Espion conserve l'affichage de sa réponse espionnée.
+  // Aucun rang ne lui est communiqué.
 
   if (champReponse) {
     champReponse.value = '';
@@ -755,10 +797,9 @@ socket.on('debut_resaisie_podium', ({
 
   joueurResponseSent = "";
 
-  // Remplacer le chronomètre initial par celui de 15 secondes.
+  // Démarrer le chronomètre bonus sur le téléphone.
   displayTimerJoueur(debutResaisie, duree);
 });
-
 
 // --- Style graphique provisoire des jokers ---
 const styleJokers = document.createElement('style');

@@ -331,17 +331,23 @@ function tousLesJoueursOntRepondu(lobby) {
     });
 }
 
-
-function demarrerResaisiePodium(code) {
+function demarrerResaisieBonus(code) {
   const lobby = lobbies[code];
 
   if (!lobby) return false;
 
-  const joueursPodium = lobby.joueurs.filter(
-    joueur => joueur.jokerManche === 'podium'
+  // Les joueurs Podium et Espion ont accès à la phase bonus.
+  const joueursBonus = lobby.joueurs.filter(
+    joueur =>
+      joueur.jokerManche === 'podium' ||
+      joueur.jokerManche === 'espion'
   );
 
-  if (joueursPodium.length === 0) return false;
+  if (joueursBonus.length === 0) return false;
+
+  const joueursPodium = joueursBonus.filter(
+    joueur => joueur.jokerManche === 'podium'
+  );
 
   const question = lobby.questions[lobby.questionIndex];
   if (!question) return false;
@@ -349,96 +355,101 @@ function demarrerResaisiePodium(code) {
   const valeurCorrecte = convertirEnNombre(question.reponse);
   if (valeurCorrecte === null) return false;
 
-  // Construire le classement à partir de TOUS les joueurs.
-  const reponsesValides = [];
-  const joueursSansReponse = [];
+  // Calculer les rangs uniquement si au moins un joueur
+  // a choisi le joker Podium.
+  const rangs = {};
 
-  lobby.joueurs.forEach(joueur => {
-    const saisie = lobby.manche.reponses[joueur.socketId];
+  if (joueursPodium.length > 0) {
+    const reponsesValides = [];
+    const joueursSansReponse = [];
 
-    const valeur = saisie && saisie.valide
-      ? convertirEnNombre(saisie.reponse)
-      : null;
+    lobby.joueurs.forEach(joueur => {
+      const saisie = lobby.manche.reponses[joueur.socketId];
 
-    if (valeur === null) {
-      joueursSansReponse.push(joueur);
-    } else {
-      reponsesValides.push({
-        socketId: joueur.socketId,
-        ecart: Math.abs(valeur - valeurCorrecte)
+      const valeur = saisie && saisie.valide
+        ? convertirEnNombre(saisie.reponse)
+        : null;
+
+      if (valeur === null) {
+        joueursSansReponse.push(joueur);
+      } else {
+        reponsesValides.push({
+          socketId: joueur.socketId,
+          ecart: Math.abs(valeur - valeurCorrecte)
+        });
+      }
+    });
+
+    reponsesValides.sort((a, b) => a.ecart - b.ecart);
+
+    let debutGroupe = 0;
+
+    while (debutGroupe < reponsesValides.length) {
+      let finGroupe = debutGroupe;
+
+      while (
+        finGroupe + 1 < reponsesValides.length &&
+        Math.abs(
+          reponsesValides[finGroupe + 1].ecart -
+          reponsesValides[debutGroupe].ecart
+        ) < 1e-9
+      ) {
+        finGroupe++;
+      }
+
+      const rang = debutGroupe + 1;
+
+      for (let i = debutGroupe; i <= finGroupe; i++) {
+        rangs[reponsesValides[i].socketId] = rang;
+      }
+
+      debutGroupe = finGroupe + 1;
+    }
+
+    if (joueursSansReponse.length > 0) {
+      const rangDernier = reponsesValides.length + 1;
+
+      joueursSansReponse.forEach(joueur => {
+        rangs[joueur.socketId] = rangDernier;
       });
     }
-  });
-
-  // Classer les réponses valides de la plus proche à la plus éloignée.
-  reponsesValides.sort((a, b) => a.ecart - b.ecart);
-
-  const rangs = {};
-  let debutGroupe = 0;
-
-  // Attribuer les rangs en tenant compte des ex æquo.
-  while (debutGroupe < reponsesValides.length) {
-    let finGroupe = debutGroupe;
-
-    while (
-      finGroupe + 1 < reponsesValides.length &&
-      Math.abs(
-        reponsesValides[finGroupe + 1].ecart -
-        reponsesValides[debutGroupe].ecart
-      ) < 1e-9
-    ) {
-      finGroupe++;
-    }
-
-    const rang = debutGroupe + 1;
-
-    for (let i = debutGroupe; i <= finGroupe; i++) {
-      rangs[reponsesValides[i].socketId] = rang;
-    }
-
-    debutGroupe = finGroupe + 1;
   }
 
-  // Les joueurs sans réponse valide sont tous derniers,
-  // et partagent le même rang.
-  if (joueursSansReponse.length > 0) {
-    const rangDernier = reponsesValides.length + 1;
-
-    joueursSansReponse.forEach(joueur => {
-      rangs[joueur.socketId] = rangDernier;
-    });
-  }
-
-  // Conserver les rangs calculés pour cette manche.
   lobby.manche.rangsPodium = rangs;
 
-  // Lancer la seconde phase de 15 secondes.
-  const duree = 15;
+  // Démarrer la phase bonus.
+  const duree = lobby.dureeBonus ?? 15;
   const debutResaisie = Date.now();
 
-  lobby.manche.phase = 'resaisiePodium';
+  lobby.manche.phase = 'resaisieBonus';
   lobby.manche.debutResaisiePodium = debutResaisie;
 
-  // Informer chaque joueur, mais ne communiquer le rang
-  // qu'à ceux qui ont choisi le joker Podium.
+  // Informer chaque joueur de ses droits pendant cette phase.
   lobby.joueurs.forEach(joueur => {
-    const autorise = joueur.jokerManche === 'podium';
+    const autorise =
+      joueur.jokerManche === 'podium' ||
+      joueur.jokerManche === 'espion';
 
-    io.to(joueur.socketId).emit('debut_resaisie_podium', {
+    io.to(joueur.socketId).emit('debut_resaisie_bonus', {
       duree,
       debutResaisie,
       autorise,
-      rang: autorise ? rangs[joueur.socketId] : null
+      joker: autorise ? joueur.jokerManche : null,
+      rang: joueur.jokerManche === 'podium'
+        ? rangs[joueur.socketId]
+        : null
     });
   });
 
-  io.to(lobby.maitreId).emit('debut_resaisie_podium', {
+  // Informer le maître du démarrage du chronomètre.
+  io.to(lobby.maitreId).emit('debut_resaisie_bonus', {
     duree,
     debutResaisie
   });
 
+  // Le chronomètre va toujours jusqu'à son terme.
   lobby.manche.timer = setTimeout(() => {
-    terminerSaisie(code, 'podium');
+    terminerSaisie(code, 'bonus');
   }, duree * 1000);
 
   return true;
@@ -449,7 +460,7 @@ function terminerSaisie(code, raison) {
 
   if (
     !lobby ||
-    !['saisie', 'resaisiePodium'].includes(lobby.manche.phase)
+    !['saisie', 'resaisieBonus'].includes(lobby.manche.phase)
   ) {
     return;
   }
@@ -500,8 +511,8 @@ function arreterSaisie(code, raison) {
       });
   }
 
-  // Si au moins un joueur a choisi Podium, ouvrir la resaisie.
-  if (demarrerResaisiePodium(code)) {
+  // Si au moins un joueur a choisi Podium ou Espion, ouvrir la resaisie.
+  if (demarrerResaisieBonus(code)) {
     return;
   }
 
@@ -548,6 +559,8 @@ io.on('connection', (socket) => {
       maitreId: socket.id,
       joueurs: [],
       partieEnCours: false,
+      dureeSaisie: 40,
+      dureeBonus: 15,
       questions: [],
       historiqueQuestions: [],
       questionIndex: 0,
@@ -689,7 +702,7 @@ io.on('connection', (socket) => {
     });
   });
   
-  socket.on('demarrer_quizz', ({ code, nbQuestions, themes, historiqueIds }) => {
+  socket.on('demarrer_quizz', ({ code, nbQuestions, themes, historiqueIds, dureeSaisie, dureeBonus }) => {
     const lobby = lobbies[code];
 
     // Vérifier que la demande vient du maître de cette partie.
@@ -723,6 +736,21 @@ io.on('connection', (socket) => {
       );
       return;
     }
+
+    // Enregistrer les durées configurées par le maître.
+    lobby.dureeSaisie =
+      Number.isInteger(Number(dureeSaisie)) &&
+      Number(dureeSaisie) >= 1 &&
+      Number(dureeSaisie) <= 300
+        ? Number(dureeSaisie)
+        : 40;
+
+    lobby.dureeBonus =
+      Number.isInteger(Number(dureeBonus)) &&
+      Number(dureeBonus) >= 1 &&
+      Number(dureeBonus) <= 300
+        ? Number(dureeBonus)
+        : 15;
 
     // Nettoyer et dédoublonner les identifiants de l'historique importé.
     // Conserver l'historique déjà accumulé et y ajouter les identifiants importés.
@@ -877,7 +905,7 @@ io.on('connection', (socket) => {
       joueur.jokerManche = null;
     });
 
-    const duree = 40;
+    const duree = lobby.dureeSaisie ?? 40;
     const debutSaisie = Date.now();
 
     lobby.manche.phase = 'saisie';
@@ -903,7 +931,7 @@ io.on('connection', (socket) => {
 
     lobby.manche.timer = setTimeout(() => {
       arreterSaisie(code, 'chrono');
-    }, 40000);
+    }, duree * 1000);
   });
 
     // --- Sélection et consommation d'un joker ---
@@ -1024,10 +1052,15 @@ io.on('connection', (socket) => {
 
     const valide = joueurEstValide(reponse);
 
-    // Pendant la seconde phase, seuls les joueurs Podium
-    // peuvent envoyer une nouvelle réponse valide.
-    if (lobby.manche.phase === 'resaisiePodium') {
-      if (joueur.jokerManche !== 'podium' || !valide) return;
+    // Pendant la phase bonus, seuls les joueurs Podium
+    // et Espion peuvent envoyer une nouvelle réponse valide.
+    if (lobby.manche.phase === 'resaisieBonus') {
+      if (
+        !['podium', 'espion'].includes(joueur.jokerManche) ||
+        !valide
+      ) {
+        return;
+      }
 
       lobby.manche.reponses[socket.id] = {
         reponse: String(reponse).trim(),
