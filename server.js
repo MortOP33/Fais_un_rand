@@ -995,8 +995,14 @@ io.on('connection', (socket) => {
     socket.emit('joueur_logout');
   });
 
-  socket.on('disconnect', () => {
+  socket.on('disconnect', (reason) => {
     const code = socketToLobby[socket.id];
+
+    console.log('[DISCONNECT]', {
+      socketId: socket.id,
+      code,
+      reason
+    });
 
     if (code && lobbies[code]) {
       if (lobbies[code].maitreId === socket.id) {
@@ -1013,6 +1019,12 @@ io.on('connection', (socket) => {
         const joueur = lobbies[code].joueurs.find(
           j => j.socketId === socket.id
         );
+
+        console.log('[DISCONNECT JOUEUR]', {
+          joueurTrouve: !!joueur,
+          pseudo: joueur?.pseudo,
+          connecteAvant: joueur?.connecte
+        });
 
         if (joueur) {
           joueur.connecte = false;
