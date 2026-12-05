@@ -72,6 +72,41 @@ function ouvrirPageJoueur(pseudo, code = '') {
   labelInput.style.display = "";
 }
 
+
+// Reconnecter directement un joueur à un lobby existant.
+function lancerReconnexion(pseudo, code) {
+  const cleJeton = cleJetonReconnexion(code, pseudo);
+  const jeton = localStorage.getItem(cleJeton);
+
+  if (!jeton) {
+    alert(
+      "Aucun jeton de reconnexion n'est disponible sur cet appareil."
+    );
+    return;
+  }
+
+  joueurPseudo = pseudo;
+  currentLobbyCode = code;
+  codeInput.value = code;
+
+  homePage.style.display = "none";
+  joueurPage.style.display = "flex";
+
+  // Ne pas afficher les contrôles de connexion ou de sélection.
+  avatarsContainer.innerHTML = "";
+  codeInput.style.display = "none";
+  errorCodeDiv.style.display = "none";
+  labelInput.style.display = "none";
+  btnRetourJoueur.style.display = "none";
+
+  socket.emit('reconnecter_joueur', {
+    pseudo,
+    code,
+    jeton
+  });
+}
+
+
 // Afficher les lobbies retrouvés pour ce pseudo.
 function afficherChoixReconnexion(pseudo, lobbiesTrouves) {
   const overlay = document.createElement('div');
@@ -129,7 +164,7 @@ function afficherChoixReconnexion(pseudo, lobbiesTrouves) {
 
     bouton.onclick = () => {
       overlay.remove();
-      ouvrirPageJoueur(pseudo, lobby.code);
+      lancerReconnexion(pseudo, lobby.code);
     };
 
     liste.appendChild(bouton);
@@ -741,6 +776,20 @@ socket.on('joueur_join_ok', ({ code, pseudo, avatar, jeton }) => {
   localStorage.setItem(cleJeton, jeton);
 });
 
+socket.on('reconnexion_refusee', (message) => {
+  joueurPage.style.display = "none";
+  homePage.style.display = "flex";
+
+  avatarsContainer.innerHTML = "";
+  joueurPseudo = null;
+  joueurAvatar = null;
+  currentLobbyCode = null;
+  selectedAvatar = null;
+  isQuizzStarted = false;
+
+  alert(message);
+});
+
 socket.on('errorCode', (msg) => {
   errorCodeDiv.innerText = msg;
 });
@@ -1065,7 +1114,7 @@ socket.on('afficher_saisie_joueur', ({
   debutSaisie,
   jokersUtilises = []
 }) => {
-  if (codeInput.value.trim().toUpperCase() === code && joueurAvatar && joueurPseudo) {
+  if (currentLobbyCode === code && joueurAvatar && joueurPseudo) {
     avatarsContainer.innerHTML = `
       <div style="
         display:flex;

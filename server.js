@@ -773,6 +773,206 @@ io.on('connection', (socket) => {
     });
   });
 
+
+  // --- Reconnexion directe d'un joueur déjà connu ---
+  socket.on('reconnecter_joueur', ({ pseudo, code, jeton }) => {
+    code = String(code || '').trim().toUpperCase();
+
+    const lobby = lobbies[code];
+
+    if (!lobby || !lobby.reconnexionActive) {
+      socket.emit('reconnexion_refusee',
+        'Cette partie n’est plus disponible.');
+      return;
+    }
+
+    const pseudoNormalise = normaliserPseudo(pseudo);
+
+    const joueur = lobby.joueurs.find(
+      j => normaliserPseudo(j.pseudo) === pseudoNormalise
+    );
+
+    if (
+      !joueur ||
+      !verifierJeton(jeton, joueur.jetonReconnexionHash)
+    ) {
+      socket.emit('reconnexion_refusee',
+        'Reconnexion impossible : identité non vérifiée.');
+      return;
+    }
+
+    // Retirer l'ancien rattachement éventuel de ce joueur.
+    if (joueur.socketId) {
+      delete socketToLobby[joueur.socketId];
+    }
+
+    // Rattacher le joueur à son nouveau socket.
+    joueur.socketId = socket.id;
+    joueur.connecte = true;
+    socketToLobby[socket.id] = code;
+
+    // Actualiser la liste du maître.
+    io.to(lobby.maitreId).emit(
+      'players',
+      joueursPourMaitre(lobby.joueurs)
+    );
+
+    // Confirmer l'identité au navigateur.
+    socket.emit('joueur_join_ok', {
+      code,
+      joueurId: joueur.joueurId,
+      pseudo: joueur.pseudo,
+      avatar: joueur.avatar,
+      jeton
+    });
+
+    // Restaurer d'abord l'affichage de base : avatar + pseudo.
+    socket.emit('quizz_started');
+
+    const phase = lobby.manche.phase;
+    const joueurId = joueur.joueurId;
+
+    // Restaurer l'état visuel de l'avatar si nécessaire.
+    if (phase === 'revelation') {
+      const score = lobby.scoresManche[joueurId] ?? 0;
+
+      socket.emit('changer_etat_avatar_joueur', {
+        etat: score > 0
+          ? 'content'
+          : score < 0
+            ? 'decu'
+            : 'normal'
+      });
+    }
+
+    if (phase === 'termine') {
+      const resultats = construireResultatsPartie(lobby);
+      const resultat = resultats.joueurs.find(
+        j => j.joueurId === joueurId
+      );
+
+      if (resultat) {
+        socket.emit('changer_etat_avatar_joueur', {
+          etat: resultat.rang === 1
+            ? 'content'
+            : resultat.rang === 2 || resultat.rang === 3
+              ? 'normal'
+              : 'decu'
+        });
+      }
+    }
+
+    // Restaurer la saisie normale si le chronomètre est actif.
+    if (phase === 'saisie') {
+      socket.emit('afficher_saisie_joueur', {
+        code,
+        duree: lobby.dureeSaisie ?? 40,
+        debutSaisie: lobby.manche.debutSaisie,
+        jokersUtilises: joueur.jokersUtilises || []
+      });
+
+      // Restaurer le joker déjà sélectionné, le cas échéant.
+      if (joueur.jokerManche) {
+        socket.emit('joker_selectionne', {
+          joker: joueur.jokerManche,
+          jokersUtilises: joueur.jokersUtilises || []
+        });
+
+        if (joueur.jokerManche === 'espion') {
+          const cible = lobby.joueurs.find(
+            j => j.joueurId === joueur.espionCibleManche
+          );
+
+          const reponseCible = cible
+            ? lobby.manche.reponses[cible.joueurId]
+            : null;
+
+          if (reponseCible && reponseCible.valide) {
+            socket.emit('mise_a_jour_espion', {
+              reponse: reponseCible.reponse
+            });
+          }
+        }
+
+        if (joueur.jokerManche === 'chaudFroid') {
+          const essais =
+            lobby.manche.essaisChaudFroid[joueurId] ?? 0;
+
+          const reponseEnAttente =
+            lobby.manche.reponsesEnAttenteChaudFroid[joueurId];
+
+          if (reponseEnAttente !== undefined) {
+            const question = lobby.questions[lobby.questionIndex];
+            const valeurSaisie = convertirEnNombre(reponseEnAttente);
+            const valeurCorrecte = convertirEnNombre(question?.reponse);
+
+            if (valeurSaisie !== null && valeurCorrecte !== null) {
+              const indice = valeurSaisie < valeurCorrecte
+                ? 'plus'
+                : valeurSaisie > valeurCorrecte
+                  ? 'moins'
+                  : 'parfait';
+
+              socket.emit('indice_chaud_froid', { indice });
+            }
+          } else if (
+            essais >= 2 &&
+            lobby.manche.reponses[joueurId]?.valide
+          ) {
+            socket.emit('chaud_froid_reponse_finale');
+          }
+        }
+      }
+    }
+
+    // Restaurer la phase bonus Podium / Espion.
+    if (phase === 'resaisieBonus') {
+      const autorise = ['podium', 'espion'].includes(
+        joueur.jokerManche
+      );
+
+      if (autorise) {
+        socket.emit('afficher_saisie_joueur', {
+          code,
+          duree: lobby.dureeBonus ?? 15,
+          debutSaisie: lobby.manche.debutResaisiePodium,
+          jokersUtilises: joueur.jokersUtilises || []
+        });
+
+        socket.emit('joker_selectionne', {
+          joker: joueur.jokerManche,
+          jokersUtilises: joueur.jokersUtilises || []
+        });
+
+        if (joueur.jokerManche === 'espion') {
+          const cible = lobby.joueurs.find(
+            j => j.joueurId === joueur.espionCibleManche
+          );
+
+          const reponseCible = cible
+            ? lobby.manche.reponses[cible.joueurId]
+            : null;
+
+          if (reponseCible && reponseCible.valide) {
+            socket.emit('mise_a_jour_espion', {
+              reponse: reponseCible.reponse
+            });
+          }
+        }
+      }
+
+      socket.emit('debut_resaisie_bonus', {
+        duree: lobby.dureeBonus ?? 15,
+        debutResaisie: lobby.manche.debutResaisiePodium,
+        autorise,
+        joker: autorise ? joueur.jokerManche : null,
+        rang: joueur.jokerManche === 'podium'
+          ? lobby.manche.rangsPodium[joueurId]
+          : null
+      });
+    }
+  });
+
   socket.on('joueur_logout', () => {
     const code = socketToLobby[socket.id];
 
