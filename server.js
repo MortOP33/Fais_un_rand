@@ -288,6 +288,7 @@ function construireResultatsPartie(lobby) {
     return {
       joueurId: joueur.joueurId,
       socketId: joueur.socketId,
+      connecte: joueur.connecte,
       pseudo: joueur.pseudo,
       avatar: joueur.avatar,
       scoreTotal: lobby.scoresTotaux[joueur.joueurId] ?? 0,
@@ -432,7 +433,7 @@ function demarrerResaisieBonus(code) {
       joueur.jokerManche === 'podium' ||
       joueur.jokerManche === 'espion';
 
-    io.to(joueur.socketId).emit('debut_resaisie_bonus', {
+    emettreAuJoueur(joueur, 'debut_resaisie_bonus', {
       duree,
       debutResaisie,
       autorise,
@@ -485,7 +486,7 @@ function terminerSaisie(code, raison) {
   });
 
   lobby.joueurs.forEach(j => {
-    io.to(j.socketId).emit('fin_saisie_joueur');
+    emettreAuJoueur(j, 'fin_saisie_joueur');
   });
 }
 
@@ -525,6 +526,15 @@ function arreterSaisie(code, raison) {
 let lobbies = {}; // { code: { maitreId, joueurs: [{pseudo, avatar, socketId}] } }
 let socketToLobby = {}; // socketId -> code
 
+// Envoyer un événement uniquement si le joueur est actuellement connecté.
+function emettreAuJoueur(joueur, evenement, ...donnees) {
+  if (!joueur || !joueur.connecte || !joueur.socketId) {
+    return;
+  }
+
+  io.to(joueur.socketId).emit(evenement, ...donnees);
+}
+
 function creerEtatManche() {
   return {
     phase: 'attente',
@@ -544,7 +554,7 @@ function notifierEspion(lobby, cibleJoueurId, reponse) {
       joueur.jokerManche === 'espion' &&
       joueur.espionCibleManche === cibleJoueurId
     ) {
-      io.to(joueur.socketId).emit('mise_a_jour_espion', {
+      emettreAuJoueur(joueur, 'mise_a_jour_espion', {
         reponse
       });
     }
@@ -587,8 +597,8 @@ io.on('connection', (socket) => {
     const code = socketToLobby[socket.id];
     if (code && lobbies[code] && lobbies[code].maitreId === socket.id) {
       lobbies[code].joueurs.forEach(j => {
-        io.to(j.socketId).emit('errorCode', 'Code non valide');
-        io.to(j.socketId).emit('joueur_logout');
+        emettreAuJoueur(j, 'errorCode', 'Code non valide');
+        emettreAuJoueur(j, 'joueur_logout');
       });
       delete lobbies[code];
     }
@@ -611,6 +621,7 @@ io.on('connection', (socket) => {
     if (joueur) {
       joueur.avatar = avatar;
       joueur.socketId = socket.id;
+      joueur.connecte = true;
 
       // Garantir la présence d'un identifiant permanent.
       if (!joueur.joueurId) {
@@ -631,6 +642,7 @@ io.on('connection', (socket) => {
         pseudo,
         avatar,
         socketId: socket.id,
+        connecte: true,
         jokersUtilises: [],
         jokerManche: null
       });
@@ -641,27 +653,47 @@ io.on('connection', (socket) => {
 
   socket.on('joueur_logout', () => {
     const code = socketToLobby[socket.id];
+
     if (code && lobbies[code]) {
       lobbies[code].joueurs = lobbies[code].joueurs.filter(j => j.socketId !== socket.id);
       io.to(lobbies[code].maitreId).emit('players', lobbies[code].joueurs);
     }
+
     delete socketToLobby[socket.id];
     socket.emit('joueur_logout');
   });
 
   socket.on('disconnect', () => {
     const code = socketToLobby[socket.id];
+
     if (code && lobbies[code]) {
       if (lobbies[code].maitreId === socket.id) {
+        // Le maître quitte : comportement actuel conservé.
         lobbies[code].joueurs.forEach(j => {
-          io.to(j.socketId).emit('errorCode', 'Code non valide');
-          io.to(j.socketId).emit('joueur_logout');
+          emettreAuJoueur(j, 'errorCode', 'Code non valide');
+          emettreAuJoueur(j, 'joueur_logout');
         });
+
         delete lobbies[code];
       } else {
-        lobbies[code].joueurs = lobbies[code].joueurs.filter(j => j.socketId !== socket.id);
-        io.to(lobbies[code].maitreId).emit('players', lobbies[code].joueurs);
+        // Un joueur quitte involontairement :
+        // il reste dans le lobby, mais passe hors ligne.
+        const joueur = lobbies[code].joueurs.find(
+          j => j.socketId === socket.id
+        );
+
+        if (joueur) {
+          joueur.connecte = false;
+          joueur.socketId = null;
+        }
+
+        // Informer le maître de la nouvelle liste des joueurs.
+        io.to(lobbies[code].maitreId).emit(
+          'players',
+          lobbies[code].joueurs
+        );
       }
+
       delete socketToLobby[socket.id];
     }
   });
@@ -673,7 +705,7 @@ io.on('connection', (socket) => {
     if (!lobby || lobby.maitreId !== socket.id) return;
 
     lobby.joueurs.forEach(j => {
-      io.to(j.socketId).emit('quizz_started');
+      emettreAuJoueur(j, 'quizz_started');
     });
   });
 
@@ -686,7 +718,7 @@ io.on('connection', (socket) => {
     io.to(lobby.maitreId).emit('param_retour_maitre');
 
     lobby.joueurs.forEach(j => {
-      io.to(j.socketId).emit('param_retour_joueurs');
+      emettreAuJoueur(j, 'param_retour_joueurs');
     });
   });
 
@@ -706,7 +738,7 @@ io.on('connection', (socket) => {
     lobby.manche = creerEtatManche();
 
     lobby.joueurs.forEach(joueur => {
-      io.to(joueur.socketId).emit('nouvelle_partie_attente_joueur');
+      emettreAuJoueur(joueur, 'nouvelle_partie_attente_joueur');
     });
   });
   
@@ -920,7 +952,7 @@ io.on('connection', (socket) => {
     lobby.manche.debutSaisie = debutSaisie;
 
     lobby.joueurs.forEach(j => {
-      io.to(j.socketId).emit('afficher_saisie_joueur', {
+      emettreAuJoueur(j, 'afficher_saisie_joueur', {
         code,
         duree,
         debutSaisie,
@@ -1036,7 +1068,7 @@ io.on('connection', (socket) => {
 
     // Renvoyer tous les autres joueurs de ce lobby uniquement.
     const cibles = lobby.joueurs
-      .filter(j => j.socketId !== socket.id)
+      .filter(j => j.connecte && j.socketId && j.socketId !== socket.id)
       .map(j => ({
         socketId: j.socketId,
         pseudo: j.pseudo,
@@ -1241,7 +1273,8 @@ io.on('connection', (socket) => {
           ? 'decu'
           : 'normal';
 
-      io.to(joueur.socketId).emit(
+      emettreAuJoueur(
+        joueur,
         'changer_etat_avatar_joueur',
         { etat: etatAvatar }
       );
@@ -1376,7 +1409,8 @@ io.on('connection', (socket) => {
             ? 'normal'
             : 'decu';
 
-        io.to(joueurResultat.socketId).emit(
+        emettreAuJoueur(
+          joueurResultat,
           'changer_etat_avatar_joueur',
           { etat: etatAvatar }
         );
@@ -1396,7 +1430,8 @@ io.on('connection', (socket) => {
 
     // Réinitialiser les avatars des téléphones pour la nouvelle question.
     lobby.joueurs.forEach(joueur => {
-      io.to(joueur.socketId).emit(
+      emettreAuJoueur(
+        joueur,
         'changer_etat_avatar_joueur',
         { etat: 'normal' }
       );
@@ -1452,7 +1487,8 @@ io.on('connection', (socket) => {
 
     // Remettre les avatars des téléphones à l'état normal.
     lobby.joueurs.forEach(joueur => {
-      io.to(joueur.socketId).emit(
+      emettreAuJoueur(
+        joueur,
         'changer_etat_avatar_joueur',
         { etat: 'normal' }
       );
@@ -1476,7 +1512,7 @@ io.on('connection', (socket) => {
     if (!lobby || lobby.maitreId !== socket.id) return;
 
     lobby.joueurs.forEach(j => {
-      io.to(j.socketId).emit('reset_affichage_joueur');
+      emettreAuJoueur(j, 'reset_affichage_joueur');
     });
   });
 
