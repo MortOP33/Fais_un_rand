@@ -190,7 +190,7 @@ function calculerScoresManche(lobby, reponseCorrecte) {
   const invalides = [];
 
   joueurs.forEach(joueur => {
-    const saisie = lobby.manche.reponses[joueur.socketId];
+    const saisie = lobby.manche.reponses[joueur.joueurId];
 
     const valeur = saisie && saisie.valide
       ? convertirEnNombre(saisie.reponse)
@@ -212,7 +212,7 @@ function calculerScoresManche(lobby, reponseCorrecte) {
     const scoreMaximal = scorePourRang(nbJoueurs, 0);
 
     joueurs.forEach(joueur => {
-      scores[joueur.socketId] = scoreMaximal;
+      scores[joueur.joueurId] = scoreMaximal;
     });
 
     return scores;
@@ -246,7 +246,7 @@ function calculerScoresManche(lobby, reponseCorrecte) {
       : scorePourRang(nbJoueurs, debutGroupe);
 
     for (let i = debutGroupe; i <= finGroupe; i++) {
-      scores[valides[i].joueur.socketId] = score;
+      scores[valides[i].joueur.joueurId] = score;
     }
 
     debutGroupe = finGroupe + 1;
@@ -260,7 +260,7 @@ function calculerScoresManche(lobby, reponseCorrecte) {
   );
 
   invalides.forEach(joueur => {
-    scores[joueur.socketId] = scoreSansReponse;
+    scores[joueur.joueurId] = scoreSansReponse;
   });
 
   return scores;
@@ -279,17 +279,18 @@ function construireResultatsPartie(lobby) {
 
     themes.forEach(({ theme }) => {
       const stats = lobby.scoresCategories[theme];
-      const somme = stats.sommesScores[joueur.socketId] ?? 0;
+      const somme = stats.sommesScores[joueur.joueurId] ?? 0;
 
       moyennesThemes[theme] =
         somme / stats.nombreQuestions;
     });
 
     return {
+      joueurId: joueur.joueurId,
       socketId: joueur.socketId,
       pseudo: joueur.pseudo,
       avatar: joueur.avatar,
-      scoreTotal: lobby.scoresTotaux[joueur.socketId] ?? 0,
+      scoreTotal: lobby.scoresTotaux[joueur.joueurId] ?? 0,
       moyennesThemes
     };
   });
@@ -327,7 +328,7 @@ function construireResultatsPartie(lobby) {
 function tousLesJoueursOntRepondu(lobby) {
   return lobby.joueurs.length > 0 &&
     lobby.joueurs.every(j => {
-      const reponse = lobby.manche.reponses[j.socketId];
+      const reponse = lobby.manche.reponses[j.joueurId];
       return reponse && reponse.valide;
     });
 }
@@ -365,7 +366,7 @@ function demarrerResaisieBonus(code) {
     const joueursSansReponse = [];
 
     lobby.joueurs.forEach(joueur => {
-      const saisie = lobby.manche.reponses[joueur.socketId];
+      const saisie = lobby.manche.reponses[joueur.joueurId];
 
       const valeur = saisie && saisie.valide
         ? convertirEnNombre(saisie.reponse)
@@ -375,7 +376,7 @@ function demarrerResaisieBonus(code) {
         joueursSansReponse.push(joueur);
       } else {
         reponsesValides.push({
-          socketId: joueur.socketId,
+          joueurId: joueur.joueurId,
           ecart: Math.abs(valeur - valeurCorrecte)
         });
       }
@@ -401,7 +402,7 @@ function demarrerResaisieBonus(code) {
       const rang = debutGroupe + 1;
 
       for (let i = debutGroupe; i <= finGroupe; i++) {
-        rangs[reponsesValides[i].socketId] = rang;
+        rangs[reponsesValides[i].joueurId] = rang;
       }
 
       debutGroupe = finGroupe + 1;
@@ -411,7 +412,7 @@ function demarrerResaisieBonus(code) {
       const rangDernier = reponsesValides.length + 1;
 
       joueursSansReponse.forEach(joueur => {
-        rangs[joueur.socketId] = rangDernier;
+        rangs[joueur.joueurId] = rangDernier;
       });
     }
   }
@@ -437,7 +438,7 @@ function demarrerResaisieBonus(code) {
       autorise,
       joker: autorise ? joueur.jokerManche : null,
       rang: joueur.jokerManche === 'podium'
-        ? rangs[joueur.socketId]
+        ? rangs[joueur.joueurId]
         : null
     });
   });
@@ -477,8 +478,8 @@ function terminerSaisie(code, raison) {
     raison,
     reponses: lobby.joueurs.map(j => ({
       pseudo: j.pseudo,
-      reponse: lobby.manche.reponses[j.socketId]?.reponse ?? null,
-      valide: lobby.manche.reponses[j.socketId]?.valide ?? false,
+      reponse: lobby.manche.reponses[j.joueurId]?.reponse ?? null,
+      valide: lobby.manche.reponses[j.joueurId]?.valide ?? false,
       joker: j.jokerManche
     }))
   });
@@ -504,8 +505,8 @@ function arreterSaisie(code, raison) {
   // valides des joueurs n'ayant pas terminé leur joker Chaud / froid.
   if (raison === 'chrono') {
     Object.entries(lobby.manche.reponsesEnAttenteChaudFroid)
-      .forEach(([socketId, reponse]) => {
-        lobby.manche.reponses[socketId] = {
+      .forEach(([joueurId, reponse]) => {
+        lobby.manche.reponses[joueurId] = {
           reponse,
           valide: true
         };
@@ -537,11 +538,11 @@ function creerEtatManche() {
   };
 }
 
-function notifierEspion(lobby, cibleSocketId, reponse) {
+function notifierEspion(lobby, cibleJoueurId, reponse) {
   lobby.joueurs.forEach(joueur => {
     if (
       joueur.jokerManche === 'espion' &&
-      joueur.espionCibleManche === cibleSocketId
+      joueur.espionCibleManche === cibleJoueurId
     ) {
       io.to(joueur.socketId).emit('mise_a_jour_espion', {
         reponse
@@ -874,7 +875,7 @@ io.on('connection', (socket) => {
     lobby.ordreJoueursAvantManche = null;
 
     lobby.joueurs.forEach(joueur => {
-      lobby.scoresTotaux[joueur.socketId] = 0;
+      lobby.scoresTotaux[joueur.joueurId] = 0;
     });
 
     lobby.questions = selected;
@@ -891,7 +892,7 @@ io.on('connection', (socket) => {
       total: selected.length,
       joueurs: lobby.joueurs.map(joueur => ({
         ...joueur,
-        scoreTotal: lobby.scoresTotaux[joueur.socketId] ?? 0
+        scoreTotal: lobby.scoresTotaux[joueur.joueurId] ?? 0
       })),
       themeImages: getThemeImages()
     });
@@ -987,13 +988,13 @@ io.on('connection', (socket) => {
 
     // Mémoriser la cible choisie pour le joker Espion.
     if (joker === 'espion') {
-      joueur.espionCibleManche = cibleEspion.socketId;
+      joueur.espionCibleManche = cibleEspion.joueurId;
     }
 
     // Le joker Chaud / froid impose de repartir de zéro.
     if (joker === 'chaudFroid') {
-      delete lobby.manche.reponses[socket.id];
-      lobby.manche.essaisChaudFroid[socket.id] = 0;
+      delete lobby.manche.reponses[joueur.joueurId];
+      lobby.manche.essaisChaudFroid[joueur.joueurId] = 0;
 
       // Actualiser le statut du joueur sur l'écran du maître.
       io.to(lobby.maitreId).emit('statut_reponse', {
@@ -1011,12 +1012,12 @@ io.on('connection', (socket) => {
     // Si la cible possède déjà une réponse valide,
     // la transmettre immédiatement à l'Espion.
     if (joker === 'espion') {
-      const reponseExistante = lobby.manche.reponses[cibleEspion.socketId];
+      const reponseExistante = lobby.manche.reponses[cibleEspion.joueurId];
 
       if (reponseExistante && reponseExistante.valide) {
         notifierEspion(
           lobby,
-          cibleEspion.socketId,
+          cibleEspion.joueurId,
           reponseExistante.reponse
         );
       }
@@ -1070,7 +1071,7 @@ io.on('connection', (socket) => {
       }
 
       // Remplacer la réponse précédente.
-      lobby.manche.reponses[socket.id] = {
+      lobby.manche.reponses[joueur.joueurId] = {
         reponse: String(reponse).trim(),
         valide: true
       };
@@ -1079,8 +1080,8 @@ io.on('connection', (socket) => {
       // qui observent ce joueur.
       notifierEspion(
         lobby,
-        socket.id,
-        lobby.manche.reponses[socket.id].reponse
+        joueur.joueurId,
+        lobby.manche.reponses[joueur.joueurId].reponse
       );
 
       // Actualiser le statut de réponse sur l'écran du maître.
@@ -1107,7 +1108,7 @@ io.on('connection', (socket) => {
 
       if (valeurSaisie === null || valeurCorrecte === null) return;
 
-      const essais = lobby.manche.essaisChaudFroid[socket.id] ?? 0;
+      const essais = lobby.manche.essaisChaudFroid[joueur.joueurId] ?? 0;
 
       // Les deux premiers essais donnent un indice.
       if (essais < 2) {
@@ -1121,7 +1122,7 @@ io.on('connection', (socket) => {
           indice = 'parfait';
         }
 
-        lobby.manche.essaisChaudFroid[socket.id] = essais + 1;
+        lobby.manche.essaisChaudFroid[joueur.joueurId] = essais + 1;
 
         io.to(socket.id).emit('indice_chaud_froid', {
           indice,
@@ -1130,18 +1131,18 @@ io.on('connection', (socket) => {
 
         // Une réponse parfaite devient immédiatement définitive.
         if (indice === 'parfait') {
-          lobby.manche.reponses[socket.id] = {
+          lobby.manche.reponses[joueur.joueurId] = {
             reponse: String(reponse).trim(),
             valide: true
           };
 
           notifierEspion(
             lobby,
-            socket.id,
-            lobby.manche.reponses[socket.id].reponse
+            joueur.joueurId,
+            lobby.manche.reponses[joueur.joueurId].reponse
           );
 
-          delete lobby.manche.reponsesEnAttenteChaudFroid[socket.id];
+          delete lobby.manche.reponsesEnAttenteChaudFroid[joueur.joueurId];
 
           io.to(lobby.maitreId).emit('statut_reponse', {
             pseudo: joueur.pseudo,
@@ -1157,7 +1158,7 @@ io.on('connection', (socket) => {
 
         // Sinon, conserver uniquement le dernier essai valide.
         // Il ne sera comptabilisé que si le chronomètre expire.
-        lobby.manche.reponsesEnAttenteChaudFroid[socket.id] =
+        lobby.manche.reponsesEnAttenteChaudFroid[joueur.joueurId] =
           String(reponse).trim();
 
         return;
@@ -1166,11 +1167,11 @@ io.on('connection', (socket) => {
       // Le troisième essai valide devient la réponse définitive.
       io.to(socket.id).emit('chaud_froid_reponse_finale');
 
-      delete lobby.manche.reponsesEnAttenteChaudFroid[socket.id];
+      delete lobby.manche.reponsesEnAttenteChaudFroid[joueur.joueurId];
     }
 
     // Enregistrement normal de la réponse.
-    lobby.manche.reponses[socket.id] = {
+    lobby.manche.reponses[joueur.joueurId] = {
       reponse: String(reponse).trim(),
       valide
     };
@@ -1178,8 +1179,8 @@ io.on('connection', (socket) => {
     if (valide) {
       notifierEspion(
         lobby,
-        socket.id,
-        lobby.manche.reponses[socket.id].reponse
+        joueur.joueurId,
+        lobby.manche.reponses[joueur.joueurId].reponse
       );
     }
 
@@ -1205,7 +1206,7 @@ io.on('connection', (socket) => {
     // Mémoriser le classement avant l'ajout des nouveaux scores.
     const anciensRangs = new Map(
       lobby.joueurs.map((joueur, index) => [
-        joueur.socketId,
+        joueur.joueurId,
         index
       ])
     );
@@ -1216,7 +1217,7 @@ io.on('connection', (socket) => {
       ...lobby.scoresTotaux
     };
 
-    lobby.ordreJoueursAvantManche = lobby.joueurs.map(joueur => joueur.socketId);
+    lobby.ordreJoueursAvantManche = lobby.joueurs.map(joueur => joueur.joueurId);
 
     // Calculer les scores de la manche.
     lobby.scoresManche = calculerScoresManche(
@@ -1228,10 +1229,10 @@ io.on('connection', (socket) => {
     // et synchroniser l'avatar sur le téléphone.
     lobby.joueurs.forEach(joueur => {
       const scoreManche =
-        lobby.scoresManche[joueur.socketId] ?? 0;
+        lobby.scoresManche[joueur.joueurId] ?? 0;
 
-      lobby.scoresTotaux[joueur.socketId] =
-        (lobby.scoresTotaux[joueur.socketId] ?? 0)
+      lobby.scoresTotaux[joueur.joueurId] =
+        (lobby.scoresTotaux[joueur.joueurId] ?? 0)
         + scoreManche;
 
       const etatAvatar = scoreManche > 0
@@ -1248,14 +1249,14 @@ io.on('connection', (socket) => {
 
     // Trier les joueurs du score total le plus élevé au plus faible.
     lobby.joueurs.sort((a, b) => {
-      const scoreA = lobby.scoresTotaux[a.socketId] ?? 0;
-      const scoreB = lobby.scoresTotaux[b.socketId] ?? 0;
+      const scoreA = lobby.scoresTotaux[a.joueurId] ?? 0;
+      const scoreB = lobby.scoresTotaux[b.joueurId] ?? 0;
       return scoreB - scoreA;
     });
 
     // Préparer les scores et les flèches à afficher.
     const classement = lobby.joueurs.map((joueur, nouvelIndex) => {
-      const ancienIndex = anciensRangs.get(joueur.socketId);
+      const ancienIndex = anciensRangs.get(joueur.joueurId);
 
       let evolution = '→';
 
@@ -1267,7 +1268,7 @@ io.on('connection', (socket) => {
         }
       }
 
-      const reponseJoueur = lobby.manche.reponses[joueur.socketId];
+      const reponseJoueur = lobby.manche.reponses[joueur.joueurId];
 
       const valeurJoueur = reponseJoueur && reponseJoueur.valide
         ? convertirEnNombre(reponseJoueur.reponse)
@@ -1280,8 +1281,8 @@ io.on('connection', (socket) => {
 
       return {
         pseudo: joueur.pseudo,
-        scoreManche: lobby.scoresManche[joueur.socketId] ?? 0,
-        scoreTotal: lobby.scoresTotaux[joueur.socketId] ?? 0,
+        scoreManche: lobby.scoresManche[joueur.joueurId] ?? 0,
+        scoreTotal: lobby.scoresTotaux[joueur.joueurId] ?? 0,
         evolution,
         toutPile,
         joker: joueur.jokerManche
@@ -1350,11 +1351,11 @@ io.on('connection', (socket) => {
         stats.nombreQuestions++;
 
         lobby.joueurs.forEach(joueur => {
-          const socketId = joueur.socketId;
-          const score = lobby.scoresManche[socketId] ?? 0;
+          const joueurId = joueur.joueurId;
+          const score = lobby.scoresManche[joueurId] ?? 0;
 
-          stats.sommesScores[socketId] =
-            (stats.sommesScores[socketId] ?? 0) + score;
+          stats.sommesScores[joueurId] =
+            (stats.sommesScores[joueurId] ?? 0) + score;
         });
       }
     }
@@ -1403,7 +1404,7 @@ io.on('connection', (socket) => {
 
     const joueurs = lobby.joueurs.map(joueur => ({
       ...joueur,
-      scoreTotal: lobby.scoresTotaux[joueur.socketId] ?? 0
+      scoreTotal: lobby.scoresTotaux[joueur.joueurId] ?? 0
     }));
 
     io.to(lobby.maitreId).emit('afficher_question', {
@@ -1432,18 +1433,18 @@ io.on('connection', (socket) => {
     // Restaurer l'ordre exact d'avant la révélation.
     const ordreAvant = new Map(
       lobby.ordreJoueursAvantManche.map(
-        (socketId, index) => [socketId, index]
+        (joueurId, index) => [joueurId, index]
       )
     );
 
     lobby.joueurs.sort((a, b) =>
-      (ordreAvant.get(a.socketId) ?? Infinity) -
-      (ordreAvant.get(b.socketId) ?? Infinity)
+      (ordreAvant.get(a.joueurId) ?? Infinity) -
+      (ordreAvant.get(b.joueurId) ?? Infinity)
     );
 
     // Annuler les scores de cette manche.
     lobby.joueurs.forEach(joueur => {
-      lobby.scoresManche[joueur.socketId] = 0;
+      lobby.scoresManche[joueur.joueurId] = 0;
     });
 
     // Empêcher une seconde révélation de cette manche.
@@ -1460,7 +1461,7 @@ io.on('connection', (socket) => {
     const classement = lobby.joueurs.map(joueur => ({
       pseudo: joueur.pseudo,
       scoreManche: 0,
-      scoreTotal: lobby.scoresTotaux[joueur.socketId] ?? 0
+      scoreTotal: lobby.scoresTotaux[joueur.joueurId] ?? 0
     }));
 
     io.to(lobby.maitreId).emit('question_annulee', {
