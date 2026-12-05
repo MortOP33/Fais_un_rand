@@ -71,7 +71,12 @@ function ouvrirPageJoueur(pseudo) {
   codeInput.style.display = "";
   errorCodeDiv.style.display = "";
   labelInput.style.display = "none";
+
+  // Réinitialiser la position du bouton Retour.
+  joueurPage.appendChild(btnRetourJoueur);
   btnRetourJoueur.style.display = "inline-block";
+  btnRetourJoueur.style.marginTop = "38px";
+  btnRetourJoueur.style.marginBottom = "";
 }
 
 
@@ -541,6 +546,11 @@ window.onload = () => {
       joueurAvatar = null;
       isQuizzStarted = false;
       avatarsContainer.innerHTML = "";
+
+      // Réinitialiser la position du bouton Retour.
+      joueurPage.appendChild(btnRetourJoueur);
+      btnRetourJoueur.style.marginTop = "38px";
+      btnRetourJoueur.style.marginBottom = "";
     };
     joueurPage.appendChild(btnRetourJoueur);
   }
