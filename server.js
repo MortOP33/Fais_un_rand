@@ -700,7 +700,14 @@ io.on('connection', (socket) => {
     let joueur = lobby.joueurs.find(
       j => normaliserPseudo(j.pseudo) === pseudoNormalise
     );
-
+    // Une fois le quiz lancé, aucun nouveau joueur ne peut rejoindre.
+    if (!joueur && lobby.partieEnCours) {
+      socket.emit(
+        'errorCode',
+        'Cette partie a déjà commencé. Impossible de rejoindre avec un nouveau pseudo.'
+      );
+      return;
+    }
     let jetonValide;
 
     if (joueur) {
@@ -1075,6 +1082,20 @@ io.on('connection', (socket) => {
     // Ignorer les demandes de démarrage répétées.
     if (lobby.partieEnCours) return;
 
+    // Identifier les joueurs réellement connectés.
+    const joueursConnectes = lobby.joueurs.filter(
+      joueur => joueur.connecte === true && joueur.socketId
+    );
+
+    // Refuser le démarrage s'il reste moins de deux joueurs.
+    if (joueursConnectes.length < 2) {
+      socket.emit(
+        'erreur_demarrage_quizz',
+        'Il faut au moins deux joueurs connectés pour démarrer la partie.'
+      );
+      return;
+    }
+
     const allQuestions = loadQuestions();
     const themesSelectionnes = Array.isArray(themes) ? themes : [];
 
@@ -1212,6 +1233,15 @@ io.on('connection', (socket) => {
 
       selected.push(questionAleatoire);
     }
+
+    // Ne conserver que les joueurs présents au lancement effectif.
+    lobby.joueurs = joueursConnectes;
+
+    // Actualiser la liste publique des joueurs auprès du maître.
+    io.to(lobby.maitreId).emit(
+      'players',
+      joueursPourMaitre(lobby.joueurs)
+    );
 
     // Verrouiller le démarrage après validation des paramètres.
     lobby.partieEnCours = true;
