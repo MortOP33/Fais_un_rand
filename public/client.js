@@ -29,6 +29,29 @@ let timerInterval = null;
 let historiqueImporte = [];
 let derniereQuestionAffichee = false;
 
+// Normaliser le pseudo comme le fait le serveur.
+function normaliserPseudoClient(pseudo) {
+  return String(pseudo || '')
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+// Construire une clé de stockage propre à un joueur et à un lobby.
+function cleJetonReconnexion(code, pseudo) {
+  return `fur_jeton_${code}_${encodeURIComponent(
+    normaliserPseudoClient(pseudo)
+  )}`;
+}
+
+// Supprimer le jeton d'un joueur.
+function supprimerJetonReconnexion(code, pseudo) {
+  if (!code || !pseudo) return;
+
+  localStorage.removeItem(cleJetonReconnexion(code, pseudo));
+}
+
 // Formater un nombre avec des espaces entre les milliers.
 function formaterNombre(valeur) {
   if (valeur === null || valeur === undefined || valeur === '') {
@@ -349,6 +372,8 @@ window.onload = () => {
     btnRetourJoueur.innerText = "Retour";
     btnRetourJoueur.style.marginTop = "38px";
     btnRetourJoueur.onclick = () => {
+      // Un départ volontaire supprime l'identité de reconnexion.
+      supprimerJetonReconnexion(currentLobbyCode, joueurPseudo);
       socket.emit('joueur_logout');
       joueurPage.style.display = "none";
       homePage.style.display = "flex";
@@ -524,7 +549,20 @@ socket.on('normalAvatars', (avatarFiles) => {
         }
         joueurPseudo = pseudo;
         joueurAvatar = selectedAvatar;
-        socket.emit('joueur_join', {pseudo, code, avatar: selectedAvatar});
+        currentLobbyCode = code;
+
+        // Récupérer le jeton précédemment enregistré dans ce navigateur.
+        const cleJeton = cleJetonReconnexion(code, pseudo);
+        const jeton = localStorage.getItem(cleJeton);
+
+        // Envoyer le jeton au serveur (ou null pour une première connexion).
+        socket.emit('joueur_join', {
+          pseudo,
+          code,
+          avatar: selectedAvatar,
+          jeton
+        });
+
         errorCodeDiv.innerText = "";
       };
     });
@@ -546,6 +584,16 @@ socket.on('normalAvatars', (avatarFiles) => {
     labelInput.style.display = "none";
     btnRetourJoueur.style.display = "none";
   }
+});
+
+// Enregistrer le jeton privé transmis par le serveur.
+socket.on('joueur_join_ok', ({ code, pseudo, avatar, jeton }) => {
+  currentLobbyCode = code;
+  joueurPseudo = pseudo;
+  joueurAvatar = avatar;
+
+  const cleJeton = cleJetonReconnexion(code, pseudo);
+  localStorage.setItem(cleJeton, jeton);
 });
 
 socket.on('errorCode', (msg) => {
@@ -2083,6 +2131,7 @@ socket.on('quizz_termine', ({
 });
 
 socket.on('joueur_logout', () => {
+  supprimerJetonReconnexion(currentLobbyCode, joueurPseudo);
   joueurPage.style.display = "none";
   homePage.style.display = "flex";
   avatarsContainer.innerHTML = "";

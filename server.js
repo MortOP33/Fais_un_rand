@@ -4,7 +4,12 @@ const http = require('http').createServer(app);
 const io = require('socket.io')(http);
 const path = require('path');
 const fs = require('fs');
-const { randomUUID } = require('crypto');
+const {
+  randomUUID,
+  randomBytes,
+  createHash,
+  timingSafeEqual
+} = require('crypto');
 
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -535,6 +540,50 @@ function emettreAuJoueur(joueur, evenement, ...donnees) {
   io.to(joueur.socketId).emit(evenement, ...donnees);
 }
 
+// Normaliser un pseudo pour les recherches de reconnexion.
+function normaliserPseudo(pseudo) {
+  return String(pseudo || '')
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+// Créer l'empreinte d'un jeton de reconnexion.
+function calculerEmpreinteJeton(jeton) {
+  return createHash('sha256').update(jeton).digest('hex');
+}
+
+// Vérifier un jeton sans comparaison classique vulnérable
+// aux différences de temps d'exécution.
+function verifierJeton(jeton, empreinteStockee) {
+  if (
+    typeof jeton !== 'string' ||
+    !/^[a-f0-9]{64}$/i.test(jeton) ||
+    typeof empreinteStockee !== 'string' ||
+    !/^[a-f0-9]{64}$/i.test(empreinteStockee)
+  ) {
+    return false;
+  }
+
+  const empreinteRecue = Buffer.from(
+    calculerEmpreinteJeton(jeton),
+    'hex'
+  );
+
+  const empreinteAttendue = Buffer.from(
+    empreinteStockee,
+    'hex'
+  );
+
+  return timingSafeEqual(empreinteRecue, empreinteAttendue);
+}
+
+// Ne jamais transmettre l'empreinte du jeton au maître.
+function joueursPourMaitre(joueurs) {
+  return joueurs.map(({ jetonReconnexionHash, ...joueurPublic }) => joueurPublic);
+}
+
 function creerEtatManche() {
   return {
     phase: 'attente',
@@ -571,6 +620,7 @@ io.on('connection', (socket) => {
       maitreId: socket.id,
       joueurs: [],
       partieEnCours: false,
+      reconnexionActive: false,
       dureeSaisie: 40,
       dureeBonus: 15,
       questions: [],
@@ -610,25 +660,74 @@ io.on('connection', (socket) => {
     socket.emit('normalAvatars', getNormalAvatars());
   });
 
-  socket.on('joueur_join', ({pseudo, code, avatar}) => {
-    code = code.toUpperCase();
+  socket.on('rechercher_lobbies_joueur', ({ pseudo }) => {
+    const pseudoRecherche = normaliserPseudo(pseudo);
+
+    if (!pseudoRecherche) {
+      socket.emit('resultat_recherche_lobbies', []);
+      return;
+    }
+
+    const lobbiesTrouves = Object.entries(lobbies)
+      .filter(([code, lobby]) =>
+        lobby.reconnexionActive &&
+        lobby.joueurs.some(joueur =>
+          normaliserPseudo(joueur.pseudo) === pseudoRecherche
+        )
+      )
+      .map(([code]) => ({ code }));
+
+    socket.emit('resultat_recherche_lobbies', lobbiesTrouves);
+  });
+
+  socket.on('joueur_join', ({ pseudo, code, avatar, jeton }) => {
+    code = String(code || '').trim().toUpperCase();
+
     if (!lobbies[code]) {
       socket.emit('errorCode', 'Code non valide');
       return;
     }
-    let joueurs = lobbies[code].joueurs;
-    let joueur = joueurs.find(j => j.pseudo === pseudo);
+
+    const lobby = lobbies[code];
+    const pseudoNormalise = normaliserPseudo(pseudo);
+
+    if (!pseudoNormalise) {
+      socket.emit('errorCode', 'Pseudo invalide');
+      return;
+    }
+
+    // Rechercher un joueur avec le même pseudo normalisé.
+    let joueur = lobby.joueurs.find(
+      j => normaliserPseudo(j.pseudo) === pseudoNormalise
+    );
+
+    let jetonValide;
+
     if (joueur) {
+      // Un joueur déjà connu doit obligatoirement présenter
+      // son jeton privé pour récupérer son identité.
+      jetonValide = verifierJeton(
+        jeton,
+        joueur.jetonReconnexionHash
+      );
+
+      if (!jetonValide) {
+        socket.emit(
+          'errorCode',
+          'Reconnexion impossible : identité non vérifiée.'
+        );
+        return;
+      }
+
+      // Le jeton est valide : rattacher le joueur à ce socket.
       joueur.avatar = avatar;
       joueur.socketId = socket.id;
       joueur.connecte = true;
 
-      // Garantir la présence d'un identifiant permanent.
       if (!joueur.joueurId) {
         joueur.joueurId = randomUUID();
       }
 
-      // Garantir la présence des données des jokers.
       if (!Array.isArray(joueur.jokersUtilises)) {
         joueur.jokersUtilises = [];
       }
@@ -636,19 +735,42 @@ io.on('connection', (socket) => {
       if (joueur.jokerManche === undefined) {
         joueur.jokerManche = null;
       }
+
     } else {
-      joueurs.push({
+      // Première connexion de ce pseudo dans ce lobby :
+      // créer un nouveau jeton privé.
+      jeton = randomBytes(32).toString('hex');
+
+      joueur = {
         joueurId: randomUUID(),
         pseudo,
         avatar,
         socketId: socket.id,
         connecte: true,
+        jetonReconnexionHash: calculerEmpreinteJeton(jeton),
         jokersUtilises: [],
         jokerManche: null
-      });
+      };
+
+      lobby.joueurs.push(joueur);
     }
+
     socketToLobby[socket.id] = code;
-    io.to(lobbies[code].maitreId).emit('players', joueurs);
+
+    // Envoyer au maître uniquement les informations publiques.
+    io.to(lobby.maitreId).emit(
+      'players',
+      joueursPourMaitre(lobby.joueurs)
+    );
+
+    // Envoyer le jeton en clair uniquement au navigateur du joueur.
+    socket.emit('joueur_join_ok', {
+      code,
+      joueurId: joueur.joueurId,
+      pseudo: joueur.pseudo,
+      avatar: joueur.avatar,
+      jeton
+    });
   });
 
   socket.on('joueur_logout', () => {
@@ -656,7 +778,10 @@ io.on('connection', (socket) => {
 
     if (code && lobbies[code]) {
       lobbies[code].joueurs = lobbies[code].joueurs.filter(j => j.socketId !== socket.id);
-      io.to(lobbies[code].maitreId).emit('players', lobbies[code].joueurs);
+      io.to(lobbies[code].maitreId).emit(
+        'players',
+        joueursPourMaitre(lobbies[code].joueurs)
+      );
     }
 
     delete socketToLobby[socket.id];
@@ -690,7 +815,7 @@ io.on('connection', (socket) => {
         // Informer le maître de la nouvelle liste des joueurs.
         io.to(lobbies[code].maitreId).emit(
           'players',
-          lobbies[code].joueurs
+          joueursPourMaitre(lobbies[code].joueurs)
         );
       }
 
@@ -703,7 +828,7 @@ io.on('connection', (socket) => {
 
     // Seul le maître peut signaler le démarrage du quiz.
     if (!lobby || lobby.maitreId !== socket.id) return;
-
+    lobby.reconnexionActive = true;
     lobby.joueurs.forEach(j => {
       emettreAuJoueur(j, 'quizz_started');
     });
@@ -714,9 +839,8 @@ io.on('connection', (socket) => {
 
     // Seul le maître peut demander le retour aux paramètres.
     if (!lobby || lobby.maitreId !== socket.id) return;
-
+    lobby.reconnexionActive = false;
     io.to(lobby.maitreId).emit('param_retour_maitre');
-
     lobby.joueurs.forEach(j => {
       emettreAuJoueur(j, 'param_retour_joueurs');
     });
