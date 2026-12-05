@@ -401,10 +401,6 @@ window.onload = () => {
         <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">Choix des thèmes</div>
         <div id="themesList"></div>
       </div>
-      <div style="border:2px solid #3855d6; border-radius:12px; padding:18px 16px; max-width:340px; background:#191b1f;">
-        <div style="font-size:1.15em; font-weight:bold; margin-bottom:12px;">Choix des thèmes</div>
-        <div id="themesList"></div>
-      </div>
       <div id="zoneHistorique" style="border:2px dashed #6478d8; border-radius:12px; padding:16px; max-width:340px; margin-top:20px; text-align:center;">
         <div style="font-size:1.1em; font-weight:bold; margin-bottom:8px;">
           Historique des questions
