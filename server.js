@@ -4,6 +4,7 @@ const http = require('http').createServer(app);
 const io = require('socket.io')(http);
 const path = require('path');
 const fs = require('fs');
+const { randomUUID } = require('crypto');
 
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -610,6 +611,11 @@ io.on('connection', (socket) => {
       joueur.avatar = avatar;
       joueur.socketId = socket.id;
 
+      // Garantir la présence d'un identifiant permanent.
+      if (!joueur.joueurId) {
+        joueur.joueurId = randomUUID();
+      }
+
       // Garantir la présence des données des jokers.
       if (!Array.isArray(joueur.jokersUtilises)) {
         joueur.jokersUtilises = [];
@@ -620,6 +626,7 @@ io.on('connection', (socket) => {
       }
     } else {
       joueurs.push({
+        joueurId: randomUUID(),
         pseudo,
         avatar,
         socketId: socket.id,
