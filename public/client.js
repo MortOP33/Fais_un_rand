@@ -731,8 +731,21 @@ socket.on('code_lobby_valide', ({ code }) => {
   // Ignorer une réponse qui concerne un ancien code saisi.
   if (codeInput.value.trim().toUpperCase() !== code) return;
 
+  // Le code est valide : masquer le champ et le message d'erreur.
+  codeInput.style.display = "none";
   errorCodeDiv.innerText = '';
+  errorCodeDiv.style.display = "none";
+
+  // Afficher le texte de sélection des avatars.
   labelInput.style.display = "";
+
+  // Déplacer le bouton Retour tout en haut de la page.
+  joueurPage.insertBefore(btnRetourJoueur, joueurPage.firstChild);
+  btnRetourJoueur.style.display = "inline-block";
+  btnRetourJoueur.style.marginTop = "0";
+  btnRetourJoueur.style.marginBottom = "24px";
+
+  // Demander la liste des avatars disponibles.
   socket.emit('requestNormalAvatars');
 });
 
@@ -784,10 +797,15 @@ socket.on('normalAvatars', (avatarFiles) => {
         errorCodeDiv.innerText = "";
       };
     });
-    codeInput.style.display = "";
-    errorCodeDiv.style.display = "";
+    codeInput.style.display = "none";
+    errorCodeDiv.style.display = "none";
     labelInput.style.display = "";
+
+    // Conserver le bouton Retour en première position.
+    joueurPage.insertBefore(btnRetourJoueur, joueurPage.firstChild);
     btnRetourJoueur.style.display = "inline-block";
+    btnRetourJoueur.style.marginTop = "0";
+    btnRetourJoueur.style.marginBottom = "24px";
   } else {
     avatarsContainer.innerHTML = `
       <div style="display:flex; align-items:center; justify-content:center;
@@ -830,6 +848,18 @@ socket.on('reconnexion_refusee', (message) => {
 
 socket.on('errorCode', (msg) => {
   errorCodeDiv.innerText = msg;
+  errorCodeDiv.style.display = "";
+
+  // Réafficher le champ pour permettre une nouvelle saisie.
+  codeInput.style.display = "";
+
+  // Masquer le texte de sélection et supprimer les avatars.
+  labelInput.style.display = "none";
+  avatarsContainer.innerHTML = "";
+  selectedAvatar = null;
+
+  // Conserver le bouton Retour accessible.
+  btnRetourJoueur.style.display = "inline-block";
 });
 
 socket.on('quizz_started', () => {
