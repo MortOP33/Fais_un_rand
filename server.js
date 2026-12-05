@@ -660,6 +660,31 @@ io.on('connection', (socket) => {
     socket.emit('normalAvatars', getNormalAvatars());
   });
 
+  socket.on('verifier_code_lobby', ({ code }) => {
+    code = String(code || '').trim().toUpperCase();
+
+    const lobby = lobbies[code];
+
+    if (!lobby) {
+      socket.emit('code_lobby_refuse', {
+        code,
+        message: 'Code non valide.'
+      });
+      return;
+    }
+
+    // Refuser toute nouvelle inscription dès l'entrée en configuration.
+    if (lobby.reconnexionActive || lobby.partieEnCours) {
+      socket.emit('code_lobby_refuse', {
+        code,
+        message: 'Cette partie a déjà été lancée. Il n’est plus possible de la rejoindre.'
+      });
+      return;
+    }
+
+    socket.emit('code_lobby_valide', { code });
+  });
+
   socket.on('rechercher_lobbies_joueur', ({ pseudo }) => {
     const pseudoRecherche = normaliserPseudo(pseudo);
 
@@ -700,11 +725,13 @@ io.on('connection', (socket) => {
     let joueur = lobby.joueurs.find(
       j => normaliserPseudo(j.pseudo) === pseudoNormalise
     );
-    // Une fois le quiz lancé, aucun nouveau joueur ne peut rejoindre.
-    if (!joueur && lobby.partieEnCours) {
+    // Aucune inscription classique n'est possible dès l'entrée
+    // en configuration. La reconnexion authentifiée utilise
+    // un événement distinct : reconnecter_joueur.
+    if (lobby.reconnexionActive || lobby.partieEnCours) {
       socket.emit(
         'errorCode',
-        'Cette partie a déjà commencé. Impossible de rejoindre avec un nouveau pseudo.'
+        'Cette partie a déjà été lancée. Il n’est plus possible de la rejoindre.'
       );
       return;
     }

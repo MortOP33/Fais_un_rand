@@ -54,22 +54,24 @@ function supprimerJetonReconnexion(code, pseudo) {
 }
 
 // Ouvrir le parcours habituel de connexion d'un joueur.
-function ouvrirPageJoueur(pseudo, code = '') {
+function ouvrirPageJoueur(pseudo) {
   pseudoInput.value = pseudo;
 
   homePage.style.display = "none";
   joueurPage.style.display = "flex";
 
-  // Préremplir le code si le joueur a choisi un lobby existant.
-  codeInput.value = code;
-
-  socket.emit('requestNormalAvatars');
+  codeInput.value = '';
+  avatarsContainer.innerHTML = '';
+  errorCodeDiv.innerText = '';
 
   isQuizzStarted = false;
-  btnRetourJoueur.style.display = "inline-block";
+  selectedAvatar = null;
+
+  // Afficher uniquement le champ code et le bouton Retour.
   codeInput.style.display = "";
   errorCodeDiv.style.display = "";
-  labelInput.style.display = "";
+  labelInput.style.display = "none";
+  btnRetourJoueur.style.display = "inline-block";
 }
 
 
@@ -705,6 +707,42 @@ socket.on('resultat_recherche_lobbies', (lobbiesTrouves) => {
     // Aucun résultat : conserver le parcours habituel.
     ouvrirPageJoueur(pseudo);
   }
+});
+
+codeInput.addEventListener('input', () => {
+  const code = codeInput.value.trim().toUpperCase();
+
+  codeInput.value = code;
+  avatarsContainer.innerHTML = '';
+  selectedAvatar = null;
+
+  if (code.length !== 6) {
+    errorCodeDiv.innerText = '';
+    labelInput.style.display = "none";
+    return;
+  }
+
+  errorCodeDiv.innerText = 'Vérification du code...';
+
+  socket.emit('verifier_code_lobby', { code });
+});
+
+socket.on('code_lobby_valide', ({ code }) => {
+  // Ignorer une réponse qui concerne un ancien code saisi.
+  if (codeInput.value.trim().toUpperCase() !== code) return;
+
+  errorCodeDiv.innerText = '';
+  labelInput.style.display = "";
+  socket.emit('requestNormalAvatars');
+});
+
+socket.on('code_lobby_refuse', ({ code, message }) => {
+  // Ignorer une réponse qui concerne un ancien code saisi.
+  if (codeInput.value.trim().toUpperCase() !== code) return;
+
+  avatarsContainer.innerHTML = '';
+  labelInput.style.display = "none";
+  errorCodeDiv.innerText = message;
 });
 
 socket.on('normalAvatars', (avatarFiles) => {
