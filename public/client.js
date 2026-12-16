@@ -1182,7 +1182,7 @@ socket.on('debut_resaisie_bonus', ({
   if (autorise === undefined) {
     displayTimer(duree, () => {
       // Le serveur gère la clôture effective.
-    });
+    }, true);
     return;
   }
 
@@ -2069,7 +2069,7 @@ socket.on('question_annulee', ({ classement }) => {
   btnSuivant.disabled = false;
 });
 
-function displayTimer(seconds, onFinish) {
+function displayTimer(seconds, onFinish, bonus = false) {
   if (timerInterval !== null) {
     clearInterval(timerInterval);
     timerInterval = null;
@@ -2077,12 +2077,48 @@ function displayTimer(seconds, onFinish) {
   const timerDiv = document.getElementById('jeuTimerCadre');
   timerDiv.style.display = 'flex';
   let time = seconds;
-  timerDiv.innerHTML = `<svg width="100" height="100">
-      <circle id="timerCircle" r="45" cx="50" cy="50" fill="none" stroke="#3855d6" stroke-width="7"
-        stroke-dasharray="282" stroke-dashoffset="0"
-        style="transform: rotate(-90deg); transform-origin: 50% 50%;" />
-    </svg>
-    <div id="timerText" style="position:absolute;left:0;top:0;width:100px;height:100px;display:flex;align-items:center;justify-content:center;font-size:2em;font-weight:bold;color:#fff;">${time}</div>`;
+  const couleurTimer = bonus ? '#d4af37' : '#3855d6';
+
+  timerDiv.innerHTML = `
+      ${bonus ? `
+        <div style="
+          position:absolute;
+          inset:0;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          font-size:4.2em;
+          opacity:0.17;
+          z-index:0;
+          pointer-events:none;
+        ">🏆</div>
+      ` : ''}
+
+      <svg width="100" height="100" style="position:relative; z-index:1;">
+        <circle id="timerCircle" r="45" cx="50" cy="50"
+          fill="none"
+          stroke="${couleurTimer}"
+          stroke-width="7"
+          stroke-dasharray="282"
+          stroke-dashoffset="0"
+          style="transform: rotate(-90deg); transform-origin: 50% 50%;" />
+      </svg>
+
+      <div id="timerText" style="
+        position:absolute;
+        left:0;
+        top:0;
+        width:100px;
+        height:100px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:2em;
+        font-weight:bold;
+        color:#fff;
+        z-index:2;
+      ">${time}</div>
+    `;
   const circle = timerDiv.querySelector('#timerCircle');
   const timerText = timerDiv.querySelector('#timerText');
   timerInterval = setInterval(() => {
