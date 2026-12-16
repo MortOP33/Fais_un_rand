@@ -1854,18 +1854,32 @@ socket.on('fin_saisie', ({ reponses }) => {
 
   // Les valeurs deviennent visibles, mais pas la réponse de référence.
   reponses.forEach(item => {
+
+    // Identifier le joueur grâce à son identifiant unique.
     const ligne = Array.from(
       document.querySelectorAll('#jeuJoueursTbody tr')
-    ).find(tr =>
-      tr.querySelector('.player-name')?.textContent === item.pseudo
-    );
+    ).find(tr => tr.dataset.joueurId === item.joueurId);
 
     if (!ligne) return;
 
     const reponseCell = ligne.querySelector('.col-reponse');
+
     if (reponseCell) {
-      reponseCell.textContent =
-        item.reponse === null ? '—' : formaterReponse(item.reponse);
+      // Créer un label visuellement discret, mais modifiable au double-clic.
+      const label = document.createElement('span');
+
+      label.className = 'reponse-editable';
+      label.dataset.reponse = item.reponse ?? '';
+      label.textContent = item.reponse === null
+        ? '—'
+        : formaterReponse(item.reponse);
+
+      label.title = 'Double-cliquez pour modifier cette réponse';
+      label.style.cursor = 'text';
+      label.style.textDecoration = 'underline dotted';
+      label.style.textUnderlineOffset = '4px';
+
+      reponseCell.replaceChildren(label);
     }
 
     const statut = ligne.querySelector('.col-statut');
@@ -1902,6 +1916,120 @@ socket.on('fin_saisie', ({ reponses }) => {
 
   btnSuivant.style.display = 'none';
   btnSuivant.disabled = true;
+});
+
+// --- Modification des réponses par double-clic (maître uniquement) ---
+document.addEventListener('dblclick', evenement => {
+  const label = evenement.target.closest('.reponse-editable');
+
+  if (!label) return;
+
+  const ligne = label.closest('tr[data-joueur-id]');
+  if (!ligne) return;
+
+  const joueurId = ligne.dataset.joueurId;
+  const ancienneValeur = label.dataset.reponse ?? '';
+
+  // Créer le champ de saisie.
+  const input = document.createElement('input');
+
+  input.type = 'text';
+  input.inputMode = 'decimal';
+  input.autocomplete = 'off';
+  input.className = 'reponse-edit-input';
+  input.value = ancienneValeur;
+
+  input.style.cssText = `
+    width:100%;
+    max-width:150px;
+    box-sizing:border-box;
+    padding:5px;
+    text-align:center;
+    font:inherit;
+    color:#fff;
+    background:#202127;
+    border:1px solid #d4af37;
+    border-radius:6px;
+  `;
+
+  label.replaceWith(input);
+
+  input.focus();
+  input.select();
+
+  // Reconstituer le label initial, notamment en cas d'annulation.
+  function restaurerLabel() {
+    const nouveauLabel = document.createElement('span');
+
+    nouveauLabel.className = 'reponse-editable';
+    nouveauLabel.dataset.reponse = ancienneValeur;
+    nouveauLabel.textContent = ancienneValeur === ''
+      ? '—'
+      : formaterReponse(ancienneValeur);
+
+    nouveauLabel.title = 'Double-cliquez pour modifier cette réponse';
+    nouveauLabel.style.cursor = 'text';
+    nouveauLabel.style.textDecoration = 'underline dotted';
+    nouveauLabel.style.textUnderlineOffset = '4px';
+
+    input.replaceWith(nouveauLabel);
+  }
+
+  let modificationTerminee = false;
+
+  // Enregistrer la nouvelle valeur lorsque le champ perd le focus.
+  function enregistrerReponse() {
+    if (modificationTerminee) return;
+
+    const valeur = input.value.trim().replace(',', '.');
+
+    // Refuser une saisie vide ou non numérique.
+    if (valeur === '' || !Number.isFinite(Number(valeur))) {
+      input.style.borderColor = '#ff5c5c';
+      input.title = 'Une valeur numérique est obligatoire.';
+      return;
+    }
+
+    modificationTerminee = true;
+
+    // Transmettre la correction au serveur.
+    socket.emit('modifier_reponse_maitre', {
+      code: maitreCode,
+      joueurId,
+      reponse: valeur
+    });
+
+    // Afficher immédiatement la valeur corrigée.
+    const nouveauLabel = document.createElement('span');
+
+    nouveauLabel.className = 'reponse-editable';
+    nouveauLabel.dataset.reponse = valeur;
+    nouveauLabel.textContent = formaterReponse(valeur);
+    nouveauLabel.title = 'Double-cliquez pour modifier cette réponse';
+    nouveauLabel.style.cursor = 'text';
+    nouveauLabel.style.textDecoration = 'underline dotted';
+    nouveauLabel.style.textUnderlineOffset = '4px';
+
+    input.replaceWith(nouveauLabel);
+  }
+
+  input.addEventListener('blur', enregistrerReponse);
+
+  input.addEventListener('keydown', evenementClavier => {
+    if (evenementClavier.key === 'Enter') {
+      evenementClavier.preventDefault();
+      input.blur();
+    }
+
+    if (evenementClavier.key === 'Escape') {
+      evenementClavier.preventDefault();
+
+      if (!modificationTerminee) {
+        modificationTerminee = true;
+        restaurerLabel();
+      }
+    }
+  });
 });
 
 socket.on('afficher_revelation', ({ reponse, complement, classement }) => {
@@ -2258,6 +2386,21 @@ function displayTimerJoueur(debutSaisie, duree) {
 
 document.addEventListener('click', function(e) {
   if (e.target && e.target.id === 'btnAfficher') {
+
+    // Ne pas révéler tant qu'une modification est invalide ou inachevée.
+    const champEnCours = document.querySelector(
+      '#jeuJoueursTbody .reponse-edit-input'
+    );
+
+    if (champEnCours) {
+      alert(
+        'Terminez la modification de la réponse avec une valeur numérique avant de continuer.'
+      );
+
+      champEnCours.focus();
+      return;
+    }
+
     socket.emit('reveler_reponse', {
       code: maitreCode
     });

@@ -485,6 +485,7 @@ function terminerSaisie(code, raison) {
     raison,
     reponses: lobby.joueurs.map(j => ({
       pseudo: j.pseudo,
+      joueurId: j.joueurId,
       reponse: lobby.manche.reponses[j.joueurId]?.reponse ?? null,
       valide: lobby.manche.reponses[j.joueurId]?.valide ?? false,
       joker: j.jokerManche
@@ -1635,6 +1636,38 @@ io.on('connection', (socket) => {
     if (tousLesJoueursOntRepondu(lobby)) {
       arreterSaisie(code, 'tous_repondus');
     }
+  });
+
+  // --- Modification d'une réponse par le maître pendant la comparaison ---
+  socket.on('modifier_reponse_maitre', ({ code, joueurId, reponse }) => {
+    const lobby = lobbies[code];
+
+    // Seul le maître peut modifier une réponse.
+    if (!lobby || lobby.maitreId !== socket.id) return;
+
+    // Les corrections sont interdites après la phase de comparaison.
+    if (lobby.manche.phase !== 'comparaison') return;
+
+    // Vérifier que le joueur ciblé existe.
+    const joueur = lobby.joueurs.find(j => j.joueurId === joueurId);
+    if (!joueur) return;
+
+    // Seules les valeurs numériques sont acceptées.
+    if (!joueurEstValide(reponse)) return;
+
+    // Enregistrer la réponse corrigée comme valide.
+    const reponseNormalisee = String(reponse).trim().replace(',', '.');
+
+    lobby.manche.reponses[joueurId] = {
+      reponse: reponseNormalisee,
+      valide: true
+    };
+
+    // Confirmer au maître la valeur réellement enregistrée.
+    socket.emit('reponse_maitre_modifiee', {
+      joueurId,
+      reponse: reponseNormalisee
+    });
   });
 
   socket.on('reveler_reponse', ({ code }) => {
