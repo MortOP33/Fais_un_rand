@@ -347,8 +347,9 @@ function demarrerResaisieBonus(code) {
   // Les joueurs Podium et Espion ont accès à la phase bonus.
   const joueursBonus = lobby.joueurs.filter(
     joueur =>
-      joueur.jokerManche === 'podium' ||
-      joueur.jokerManche === 'espion'
+      ['podium', 'espion'].includes(joueur.jokerManche) &&
+      (lobby.jokersAutorises || ['chaudFroid', 'podium', 'espion'])
+        .includes(joueur.jokerManche)
   );
 
   if (joueursBonus.length === 0) return false;
@@ -623,6 +624,7 @@ io.on('connection', (socket) => {
       reconnexionActive: false,
       dureeSaisie: 40,
       dureeBonus: 15,
+      jokersAutorises: ['chaudFroid', 'podium', 'espion'],
       questions: [],
       historiqueQuestions: [],
       questionIndex: 0,
@@ -903,6 +905,7 @@ io.on('connection', (socket) => {
         duree: lobby.dureeSaisie ?? 40,
         debutSaisie: lobby.manche.debutSaisie,
         theme: lobby.questions[lobby.questionIndex]?.theme || '',
+        jokersAutorises: lobby.jokersAutorises,
         jokersUtilises: joueur.jokersUtilises || []
       });
 
@@ -972,6 +975,7 @@ io.on('connection', (socket) => {
           duree: lobby.dureeBonus ?? 15,
           debutSaisie: lobby.manche.debutResaisiePodium,
           theme: lobby.questions[lobby.questionIndex]?.theme || '',
+          jokersAutorises: lobby.jokersAutorises,
           jokersUtilises: joueur.jokersUtilises || []
         });
 
@@ -1102,7 +1106,15 @@ io.on('connection', (socket) => {
     });
   });
   
-  socket.on('demarrer_quizz', ({ code, nbQuestions, themes, historiqueIds, dureeSaisie, dureeBonus }) => {
+  socket.on('demarrer_quizz', ({
+    code,
+    nbQuestions,
+    themes,
+    historiqueIds,
+    dureeSaisie,
+    dureeBonus,
+    jokersAutorises
+  }) => {
     const lobby = lobbies[code];
 
     // Vérifier que la demande vient du maître de cette partie.
@@ -1110,6 +1122,15 @@ io.on('connection', (socket) => {
 
     // Ignorer les demandes de démarrage répétées.
     if (lobby.partieEnCours) return;
+
+    // Enregistrer les jokers autorisés pour toute la partie.
+    const jokersConnus = ['chaudFroid', 'podium', 'espion'];
+
+    lobby.jokersAutorises = Array.isArray(jokersAutorises)
+      ? [...new Set(
+          jokersAutorises.filter(joker => jokersConnus.includes(joker))
+        )]
+      : [...jokersConnus];
 
     // Identifier les joueurs réellement connectés.
     const joueursConnectes = lobby.joueurs.filter(
@@ -1340,6 +1361,7 @@ io.on('connection', (socket) => {
         duree,
         debutSaisie,
         theme: lobby.questions[lobby.questionIndex]?.theme || '',
+        jokersAutorises: lobby.jokersAutorises,
         jokersUtilises: j.jokersUtilises || []
       });
     });
@@ -1371,8 +1393,10 @@ io.on('connection', (socket) => {
 
     // Vérifier que le joker demandé existe.
     const jokersDisponibles = ['chaudFroid', 'podium', 'espion'];
-
-    if (!jokersDisponibles.includes(joker)) return;
+    if (
+      !jokersDisponibles.includes(joker) ||
+      !(lobby.jokersAutorises || jokersDisponibles).includes(joker)
+    ) return;
 
     // Pour Espion, vérifier que la cible est un autre joueur du lobby.
     let cibleEspion = null;
@@ -1446,6 +1470,9 @@ io.on('connection', (socket) => {
 
     // Vérifier que le lobby existe et que le joueur en fait partie.
     if (!lobby) return;
+    if (!(lobby.jokersAutorises || ['chaudFroid', 'podium', 'espion']).includes('espion')) {
+      return;
+    }
 
     const joueur = lobby.joueurs.find(j => j.socketId === socket.id);
     if (!joueur) return;

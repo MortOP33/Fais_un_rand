@@ -378,6 +378,37 @@ window.onload = () => {
           >
           <span>secondes</span>
         </div>
+        <div style="grid-column:1 / -1; margin:4px 0 0;">
+          <div style="font-weight:bold; margin-bottom:10px;">
+            Jokers disponibles
+          </div>
+
+          <div id="jokersList" style="
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+            max-width:280px;
+            margin:0 auto;
+          ">
+            <label style="display:flex; align-items:center; gap:10px;">
+              <input type="checkbox" value="chaudFroid" checked
+                style="width:22px;height:22px;">
+              <span>Chaud / froid</span>
+            </label>
+
+            <label style="display:flex; align-items:center; gap:10px;">
+              <input type="checkbox" value="podium" checked
+                style="width:22px;height:22px;">
+              <span>Podium</span>
+            </label>
+
+            <label style="display:flex; align-items:center; gap:10px;">
+              <input type="checkbox" value="espion" checked
+                style="width:22px;height:22px;">
+              <span>Espion</span>
+            </label>
+          </div>
+        </div>
         <label for="dureeBonus" style="
           text-align:right;
           font-weight:bold;
@@ -544,10 +575,14 @@ window.onload = () => {
         const index = Number(input.id.replace('themeCheck', ''));
         return themesCodes[index];
       });
+      const jokersAutorises = Array.from(
+        document.querySelectorAll('#jokersList input[type="checkbox"]:checked')
+      ).map(input => input.value);
       socket.emit('demarrer_quizz', {
         code: maitreCode,
         nbQuestions,
         themes: themesChecked,
+        jokersAutorises,
         historiqueIds: historiqueImporte,
         dureeSaisie,
         dureeBonus
@@ -1282,6 +1317,7 @@ socket.on('afficher_saisie_joueur', ({
   duree,
   debutSaisie,
   theme,
+  jokersAutorises = ['chaudFroid', 'podium', 'espion'],
   jokersUtilises = []
 }) => {
   themeQuestionActuelle = theme || '';
@@ -1453,9 +1489,22 @@ socket.on('afficher_saisie_joueur', ({
       </div>
     `;
     displayTimerJoueur(debutSaisie, duree);
-    // Griser les jokers déjà consommés pendant cette partie.
+
+    // Ne conserver que les jokers autorisés par le maître.
     const zoneJokers = document.getElementById('zoneJokers');
 
+    zoneJokers.querySelectorAll('.btn-joker').forEach(bouton => {
+      if (!jokersAutorises.includes(bouton.dataset.joker)) {
+        bouton.remove();
+      }
+    });
+
+    // Masquer complètement la ligne si aucun joker n'est autorisé.
+    if (zoneJokers.querySelectorAll('.btn-joker').length === 0) {
+      zoneJokers.style.display = 'none';
+    }
+
+    // Griser les jokers déjà consommés pendant cette partie.
     zoneJokers.querySelectorAll('.btn-joker').forEach(bouton => {
       bouton.disabled = jokersUtilises.includes(bouton.dataset.joker);
     });
