@@ -1876,8 +1876,6 @@ socket.on('fin_saisie', ({ reponses }) => {
 
       label.title = 'Double-cliquez pour modifier cette réponse';
       label.style.cursor = 'text';
-      label.style.textDecoration = 'underline dotted';
-      label.style.textUnderlineOffset = '4px';
 
       reponseCell.replaceChildren(label);
     }
@@ -1969,8 +1967,6 @@ document.addEventListener('dblclick', evenement => {
 
     nouveauLabel.title = 'Double-cliquez pour modifier cette réponse';
     nouveauLabel.style.cursor = 'text';
-    nouveauLabel.style.textDecoration = 'underline dotted';
-    nouveauLabel.style.textUnderlineOffset = '4px';
 
     input.replaceWith(nouveauLabel);
   }
@@ -2007,8 +2003,6 @@ document.addEventListener('dblclick', evenement => {
     nouveauLabel.textContent = formaterReponse(valeur);
     nouveauLabel.title = 'Double-cliquez pour modifier cette réponse';
     nouveauLabel.style.cursor = 'text';
-    nouveauLabel.style.textDecoration = 'underline dotted';
-    nouveauLabel.style.textUnderlineOffset = '4px';
 
     input.replaceWith(nouveauLabel);
   }
