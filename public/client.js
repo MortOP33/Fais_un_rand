@@ -576,7 +576,11 @@ window.onload = () => {
         return themesCodes[index];
       });
       const jokersAutorises = Array.from(
-        document.querySelectorAll('#jokersList input[type="checkbox"]:checked')
+        parametresPage.querySelectorAll(
+          'input[type="checkbox"][value="chaudFroid"]:checked, ' +
+          'input[type="checkbox"][value="podium"]:checked, ' +
+          'input[type="checkbox"][value="espion"]:checked'
+        )
       ).map(input => input.value);
       socket.emit('demarrer_quizz', {
         code: maitreCode,
