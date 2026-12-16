@@ -2118,6 +2118,24 @@ socket.on('question_annulee', ({ classement }) => {
   btnSuivant.disabled = false;
 });
 
+// Activer l'alerte visuelle lorsque le timer atteint 5 secondes.
+function activerAlerteTimer(element) {
+  element.style.color = '#ff3030';
+
+  element.animate(
+    [
+      { transform: 'scale(1)' },
+      { transform: 'scale(1.28)' }
+    ],
+    {
+      duration: 500,
+      iterations: Infinity,
+      direction: 'alternate',
+      easing: 'ease-in-out'
+    }
+  );
+}
+
 function displayTimer(seconds, onFinish, bonus = false) {
   if (timerInterval !== null) {
     clearInterval(timerInterval);
@@ -2170,9 +2188,17 @@ function displayTimer(seconds, onFinish, bonus = false) {
     `;
   const circle = timerDiv.querySelector('#timerCircle');
   const timerText = timerDiv.querySelector('#timerText');
+  let alerteActive = false;
   timerInterval = setInterval(() => {
     time--;
     timerText.innerText = time;
+
+    // Déclencher l'alerte une seule fois à 5 secondes.
+    if (time <= 5 && !alerteActive) {
+      alerteActive = true;
+      activerAlerteTimer(timerText);
+    }
+
     let offset = (time/seconds)*282;
     circle.setAttribute('stroke-dashoffset', `${282-offset}`);
     if (time <= 0) {
@@ -2194,6 +2220,8 @@ function displayTimerJoueur(debutSaisie, duree) {
 
   if (!timerText) return;
 
+  let alerteActive = false;
+
   const actualiserTimer = () => {
     const tempsRestant = Math.max(
       0,
@@ -2201,6 +2229,12 @@ function displayTimerJoueur(debutSaisie, duree) {
     );
 
     timerText.textContent = tempsRestant;
+
+    // Déclencher l'alerte une seule fois à 5 secondes.
+    if (tempsRestant <= 5 && !alerteActive) {
+      alerteActive = true;
+      activerAlerteTimer(timerText);
+    }
 
     if (tempsRestant <= 0) {
       clearInterval(timerInterval);
