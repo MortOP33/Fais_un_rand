@@ -378,37 +378,37 @@ window.onload = () => {
           >
           <span>secondes</span>
         </div>
-        <div style="grid-column:1 / -1; margin:4px 0 0;">
-          <div style="font-weight:bold; margin-bottom:10px;">
-            Jokers disponibles
-          </div>
+        
+        <label style="text-align:right; font-weight:bold;">
+          Jokers disponibles
+        </label>
+        <span style="text-align:center;"></span>
+        <label style="display:flex; align-items:center; gap:10px;">
+          <input type="checkbox" value="chaudFroid" checked
+            style="width:22px;height:22px;">
+          <span>Chaud / froid</span>
+        </label>
 
-          <div id="jokersList" style="
-            display:flex;
-            flex-direction:column;
-            gap:8px;
-            max-width:280px;
-            margin:0 auto;
-          ">
-            <label style="display:flex; align-items:center; gap:10px;">
-              <input type="checkbox" value="chaudFroid" checked
-                style="width:22px;height:22px;">
-              <span>Chaud / froid</span>
-            </label>
+        <label style="text-align:right; font-weight:bold;">
+        </label>
+        <span style="text-align:center;">:</span>
+        <label style="display:flex; align-items:center; gap:10px;">
+          <input type="checkbox" value="podium" checked
+            style="width:22px;height:22px;">
+          <span>Podium</span>
+        </label>
 
-            <label style="display:flex; align-items:center; gap:10px;">
-              <input type="checkbox" value="podium" checked
-                style="width:22px;height:22px;">
-              <span>Podium</span>
-            </label>
+        <label style="text-align:right; font-weight:bold;">
+        </label>
+        <span style="text-align:center;"></span>
+        <label style="display:flex; align-items:center; gap:10px;">
+          <input type="checkbox" value="espion" checked
+            style="width:22px;height:22px;">
+          <span>Espion</span>
+        </label>
 
-            <label style="display:flex; align-items:center; gap:10px;">
-              <input type="checkbox" value="espion" checked
-                style="width:22px;height:22px;">
-              <span>Espion</span>
-            </label>
-          </div>
-        </div>
+
+
         <label for="dureeBonus" style="
           text-align:right;
           font-weight:bold;
