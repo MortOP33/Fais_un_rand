@@ -378,9 +378,8 @@ window.onload = () => {
           >
           <span>secondes</span>
         </div>
-        
+
         <label style="text-align:right; font-weight:bold;">
-          Jokers disponibles
         </label>
         <span style="text-align:center;"></span>
         <label style="display:flex; align-items:center; gap:10px;">
@@ -390,6 +389,7 @@ window.onload = () => {
         </label>
 
         <label style="text-align:right; font-weight:bold;">
+          Jokers disponibles
         </label>
         <span style="text-align:center;">:</span>
         <label style="display:flex; align-items:center; gap:10px;">
