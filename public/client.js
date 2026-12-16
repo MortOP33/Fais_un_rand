@@ -2224,6 +2224,11 @@ function displayTimerJoueur(debutSaisie, duree) {
 
   if (!timerText) return;
 
+  // Réinitialiser les effets visuels du timer précédent.
+  timerText.getAnimations().forEach(animation => animation.cancel());
+  timerText.style.color = '#fff';
+  timerText.style.transform = '';
+
   let alerteActive = false;
 
   const actualiserTimer = () => {
