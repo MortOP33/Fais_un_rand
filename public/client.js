@@ -30,6 +30,7 @@ let joueurResponseSent = "";
 let timerInterval = null;
 let historiqueImporte = [];
 let derniereQuestionAffichee = false;
+let themeQuestionActuelle = '';
 
 // Normaliser le pseudo comme le fait le serveur.
 function normaliserPseudoClient(pseudo) {
@@ -231,6 +232,15 @@ function formaterNombre(valeur) {
     useGrouping: true,
     maximumFractionDigits: 20
   }).format(nombre);
+}
+
+// Formater une réponse selon le thème de la question.
+function formaterReponse(valeur) {
+  if (themeQuestionActuelle.trim().toUpperCase() === 'DATES') {
+    return valeur;
+  }
+
+  return formaterNombre(valeur);
 }
 
 function avatarAvecEtat(avatarNormal, etat) {
@@ -1060,13 +1070,14 @@ socket.on('afficher_question', ({ question, index, total, joueurs, themeImages }
   pageJeuMaitre.style.display = "flex";
   roundAnswer = question.reponse;
   roundComplement = question.complement;
+  themeQuestionActuelle = question.theme || '';
 
   // Cadre de réponse et complément sont cachés par défaut
   document.getElementById('jeuReponseCadre').style.display = "none";
   document.getElementById('jeuComplementCadre').style.display = "none";
 
   // Le contenu est prêt, mais invisible
-  document.getElementById('jeuReponseCadre').innerHTML = `<div style="background:#2b2c32;border-radius:16px;padding:18px 38px;font-size:2.2em;font-weight:bold;min-width:120px;text-align:center;box-shadow:0 2px 13px #0005;border:4px solid #3855d6;color:#fff;">${formaterNombre(roundAnswer)}</div>`;
+  document.getElementById('jeuReponseCadre').innerHTML = `<div style="background:#2b2c32;border-radius:16px;padding:18px 38px;font-size:2.2em;font-weight:bold;min-width:120px;text-align:center;box-shadow:0 2px 13px #0005;border:4px solid #3855d6;color:#fff;">${formaterReponse(roundAnswer)}</div>`;
   document.getElementById('jeuComplementCadre').innerHTML = `<div style="font-size:1.18em;font-weight:500;text-align:center;color:#ececec; margin-top:20px;">${roundComplement}</div>`;
 
   document.getElementById('jeuThemeImg').innerHTML = "";
@@ -1270,8 +1281,10 @@ socket.on('afficher_saisie_joueur', ({
   code,
   duree,
   debutSaisie,
+  theme,
   jokersUtilises = []
 }) => {
+  themeQuestionActuelle = theme || '';
   if (currentLobbyCode === code && joueurAvatar && joueurPseudo) {
     avatarsContainer.innerHTML = `
       <div style="
@@ -1471,7 +1484,7 @@ socket.on('afficher_saisie_joueur', ({
       }
 
       const separateurFinal = /[.,]$/.test(valeurBrute);
-      let valeurFormatee = formaterNombre(valeurNormalisee);
+      let valeurFormatee = formaterReponse(valeurNormalisee);
 
       // Conserver la virgule si le joueur est en train de saisir les décimales.
       if (separateurFinal) {
@@ -1652,7 +1665,7 @@ socket.on('mise_a_jour_espion', ({ reponse }) => {
 
   if (!infoJoker) return;
 
-  infoJoker.textContent = `Réponse espionnée : ${reponse}`;
+  infoJoker.textContent = `Réponse espionnée : ${formaterReponse(reponse)}`;
 });
 
 // --- Indice du joker Chaud / froid ---
@@ -1799,7 +1812,7 @@ socket.on('fin_saisie', ({ reponses }) => {
     const reponseCell = ligne.querySelector('.col-reponse');
     if (reponseCell) {
       reponseCell.textContent =
-        item.reponse === null ? '—' : formaterNombre(item.reponse);
+        item.reponse === null ? '—' : formaterReponse(item.reponse);
     }
 
     const statut = ligne.querySelector('.col-statut');
@@ -1966,7 +1979,7 @@ socket.on('afficher_revelation', ({ reponse, complement, classement }) => {
       color:#fff;
       box-shadow:0 2px 13px #0005;
     ">
-      ${formaterNombre(reponse)}
+      ${formaterReponse(reponse)}
     </div>
   `;
 

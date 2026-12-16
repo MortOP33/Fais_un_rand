@@ -902,6 +902,7 @@ io.on('connection', (socket) => {
         code,
         duree: lobby.dureeSaisie ?? 40,
         debutSaisie: lobby.manche.debutSaisie,
+        theme: lobby.questions[lobby.questionIndex]?.theme || '',
         jokersUtilises: joueur.jokersUtilises || []
       });
 
@@ -970,6 +971,7 @@ io.on('connection', (socket) => {
           code,
           duree: lobby.dureeBonus ?? 15,
           debutSaisie: lobby.manche.debutResaisiePodium,
+          theme: lobby.questions[lobby.questionIndex]?.theme || '',
           jokersUtilises: joueur.jokersUtilises || []
         });
 
@@ -1337,6 +1339,7 @@ io.on('connection', (socket) => {
         code,
         duree,
         debutSaisie,
+        theme: lobby.questions[lobby.questionIndex]?.theme || '',
         jokersUtilises: j.jokersUtilises || []
       });
     });
