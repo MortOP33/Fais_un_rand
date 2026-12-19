@@ -2756,5 +2756,194 @@
     "question": "Combien existe-t-il de constellations ?",
     "reponse": 88,
     "complement": "Source : Cité des sciences"
+  },
+  {
+    "id": "395",
+    "theme": "IMPROBABLE",
+    "question": "Combien de sièges de toilettes en bois Kevin Shelley a-t-il réussi à briser avec sa tête en une minute, établissant un record du monde en 2007 ?",
+    "reponse": 46,
+    "complement": "Un record homologué par le Guinness World Records, réalisé à Cologne en Allemagne. Source : <a href=\"https://www.guinnessworldrecords.com/world-records/most-toilet-seats-broken-by-the-head-in-one-minute\" target=\"_blank\" rel=\"noopener noreferrer\">Guinness World Records</a>"
+  },
+  {
+    "id": "396",
+    "theme": "RECORDS",
+    "question": "Quelle superficie en mètres carrés mesure la plus grande pizza jamais réalisée et homologuée en 2023 ?",
+    "reponse": 1310,
+    "complement": "Réalisée à Los Angeles par le youtubeur Airrack, avec la collaboration de Pizza Hut. Source : <a href=\"https://www.geo.fr/voyage/aux-etats-unis-une-pizza-de-plus-de-1-300-metres-carres-bat-le-record-du-monde-213301\" target=\"_blank\" rel=\"noopener noreferrer\">Géo</a>"
+  },
+  {
+    "id": "397",
+    "theme": "DATES",
+    "question": "En quelle année le premier TGV a-t-il commencé à circuler en service commercial en France ?",
+    "reponse": 1981,
+    "complement": "Entre Paris et Lyon le 27 septembre. Source : <a href=\"https://www.groupe-sncf.com/fr/groupe/patrimoine-archives/histoire-tgv\" target=\"_blank\" rel=\"noopener noreferrer\">Groupe SNCF – Histoire du TGV</a>"
+  },
+  {
+    "id": "398",
+    "theme": "SCIENCES",
+    "question": "Quel est le diamètre en mètres du miroir primaire du télescope spatial James Webb ?",
+    "reponse": 6.5,
+    "complement": "Son miroir est composé de 18 segments hexagonaux recouverts d'or. Source : <a href=\"https://science.nasa.gov/mission/webb/fact-sheet/\" target=\"_blank\" rel=\"noopener noreferrer\">NASA – James Webb Space Telescope Fact Sheet</a>"
+  },
+  {
+    "id": "399",
+    "theme": "ECONOMIE",
+    "question": "Quel chiffre d'affaires en milliards d'euros le marché français du jeu vidéo a-t-il réalisé en 2024 ?",
+    "reponse": 5.7,
+    "complement": "En baisse de 5,8 % par rapport à 2023. Source : <a href=\"https://www.cnc.fr/professionnels/etudes-et-rapports/bilans/bilan-2024-du-cnc_2388088\" target=\"_blank\" rel=\"noopener noreferrer\">Centre national du cinéma et de l'image animée (CNC)</a>"
+  },
+  {
+    "id": "400",
+    "theme": "SONDAGES",
+    "question": "Sur 100 personnes interrogées en France par Ipsos en 2025, combien sont favorables à l'interdiction des smartphones à l'école ?",
+    "reponse": 80,
+    "complement": "Une proportion en hausse de 5 points par rapport à 2024. Source : <a href=\"https://www.ipsos.com/sites/default/files/ct/news/documents/2025-09/Education_Monitor_2025.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Ipsos – Education Monitor 2025</a>"
+  },
+  {
+    "id": "401",
+    "theme": "GEOGRAPHIE",
+    "question": "Quelle est la profondeur maximale en mètres du lac Baïkal, en Sibérie ?",
+    "reponse": 1642,
+    "complement": "Il s'agit également du lac d'eau douce le plus volumineux du monde. Source : <a href=\"https://www.russievoyage.fr/lac-baikal-guide-siberie-2026/\" target=\"_blank\" rel=\"noopener noreferrer\">Russie voyage</a>"
+  },
+  {
+    "id": "402",
+    "theme": "RECORDS",
+    "question": "En basketball, combien de lancers francs consécutifs sans échecs Ted St Martin a-t-il réussis pour établir son record du monde en 1996 ?",
+    "reponse": 5221,
+    "complement": "La performance a été réalisée à Jacksonville, en Floride, en 7 heures et 20 minutes. Source : <a href=\"https://www.guinnessworldrecords.com/world-records/64661-most-consecutive-basketball-free-throws\" target=\"_blank\" rel=\"noopener noreferrer\">Guinness World Records</a>"
+  },
+  {
+    "id": "403",
+    "theme": "DIVERTISSEMENT",
+    "question": "Combien d'épisodes compte la série télévisée Friends, hors épisode spécial de retrouvailles ?",
+    "reponse": 236,
+    "complement": "La série a été diffusée entre 1994 et 2004, sur dix saisons. Source : <a href=\"https://www.sky.com/watch/friends\" target=\"_blank\" rel=\"noopener noreferrer\">Sky – Friends</a>"
+  },
+  {
+    "id": "404",
+    "theme": "ECONOMIE",
+    "question": "À combien de milliards de dollars américains a été valorisé le rachat de Twitter par Elon Musk en 2022 ?",
+    "reponse": 44,
+    "complement": "L'accord prévoyait un paiement de 54,20 dollars par action et le retrait de l'entreprise de la cote boursière après la transaction. Source : <a href=\"https://www.usine-digitale.fr/article/elon-musk-rachete-twitter-pour-44-milliards-de-dollars.N1997057\" target=\"_blank\" rel=\"noopener noreferrer\">L'usine digitale</a>"
+  },
+  {
+    "id": "405",
+    "theme": "IMPROBABLE",
+    "question": "Combien de canards en plastique Charlotte Lee possède-t-elle dans sa collection, établissant le record du monde en novembre 2026 ?",
+    "reponse": 12209,
+    "complement": "Elle a commencé cette collection en 1996 et la fait grandir depuis plus de 30 ans. Source : <a href=\"https://www.guinnessworldrecords.com/world-records/largest-collection-of-rubber-ducks\" target=\"_blank\" rel=\"noopener noreferrer\">Guinness World Records</a>"
+  },
+  {
+    "id": "406",
+    "theme": "GEOGRAPHIE",
+    "question": "Quelle est la hauteur totale en mètres du Mauna Kea (volcan de l'île d'Hawaï), mesurée depuis sa base au fond de l'océan jusqu'à son sommet ?",
+    "reponse": 10210,
+    "complement": "Sa partie émergée atteint 4 207 mètres. Source : <a href=\"https://odysseedelaterre.fr/plus-haute-montagne-monde/\" target=\"_blank\" rel=\"noopener noreferrer\">Odyssee de la Terre</a>"
+  },
+  {
+    "id": "407",
+    "theme": "RECORDS",
+    "question": "Combien de personnes déguisées en Schtroumpfs ont participé au rassemblement ayant établi le record du monde en 2025 ?",
+    "reponse": 3076,
+    "complement": "Le rassemblement a été organisé à Landerneau, dans le Finistère, après plusieurs tentatives précédentes infructueuses. Source : <a href=\"https://www.france24.com/fr/info-en-continu/20250517-les-schtroumpfs-envahissent-landerneau-pour-une-nouvelle-tentative-de-record-du-monde\" target=\"_blank\" rel=\"noopener noreferrer\">France 24</a>"
+  },
+  {
+    "id": "408",
+    "theme": "DIVERTISSEMENT",
+    "question": "Combien de personnages jouables différents sont disponibles dans Mario Kart 8 Deluxe, avec tous ses contenus additionnels ?",
+    "reponse": 50,
+    "complement": "Le jeu comprend 42 personnages de base auxquels s'ajoutent 8 personnages supplémentaires via le Pass circuits additionnels. Source : <a href=\"https://mariokart8.nintendo.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Nintendo – Mario Kart 8 Deluxe</a>"
+  },
+  {
+    "id": "409",
+    "theme": "SCIENCES",
+    "question": "Combien de satellites naturels Saturne possède-t-elle (août 2026) ?",
+    "reponse": 293,
+    "complement": "Saturne possède davantage de satellites confirmés que toute autre planète du système solaire. Source : <a href=\"https://science.nasa.gov/saturn/moons/\" target=\"_blank\" rel=\"noopener noreferrer\">NASA – Saturn Moons</a>"
+  },
+  {
+    "id": "410",
+    "theme": "MONDE VIVANT",
+    "question": "Combien de kilogrammes un nouveau né baleineau prend-il en moyenne par jour ?",
+    "reponse": 90,
+    "complement": "Il pèse 2.5 tonnes à la naissance, et consomme environ 500 litres de lait quotidiennement. Source : <a href=\"https://www.geo.fr/animaux/5-choses-a-savoir-sur-la-baleine-bleue-cet-animal-aux-proportions-hors-normes-212763\" target=\"_blank\" rel=\"noopener noreferrer\">Géo</a>"
+  },
+  {
+    "id": "411",
+    "theme": "IMPROBABLE",
+    "question": "Quelle est la longueur en mètres d'un pied de la statue de la liberté ?",
+    "reponse": 7.65,
+    "complement": "La statue fait 46.05 mètres, et son socle 46.94 mètres. Source : <a href=\"https://www.merveilles-du-monde.com/Statue-de-la-Liberte/Dimensions-de-la-statue-de-la-Liberte.php\" target=\"_blank\" rel=\"noopener noreferrer\">Merveilles du monde</a>"
+  },
+  {
+    "id": "412",
+    "theme": "GEOGRAPHIE",
+    "question": "Combien d'enclaves territoriales composent le complexe de Baarle-Hertog et Baarle-Nassau, à la frontière entre la Belgique et les Pays-Bas ?",
+    "reponse": 30,
+    "complement": "Ce véritable casse-tête géographique comprend 22 enclaves belges et 8 néerlandaises. Certaines frontières passent au milieu de rues, de maisons et même de chambres à coucher ! Source : <a href=\"https://europeancorrespondent.com/fr/r/la-balanoire-qui-traverse-les-frontires\" target=\"_blank\" rel=\"noopener noreferrer\">The European Correspondent</a>"
+  },
+  {
+    "id": "413",
+    "theme": "DIVERTISSEMENT",
+    "question": "Combien d'heures dure le film Logistics, considéré comme le plus long film jamais réalisé ?",
+    "reponse": 857,
+    "complement": "Ce film expérimental suédois suit en temps réel le parcours d'un podomètre, depuis son achat dans un magasin de Stockholm jusqu'à son usine de fabrication en Chine. Il dure 35 jours et 17 heures ! Source : <a href=\"https://www.guinnessworldrecords.com/world-records/69763-longest-film-made\" target=\"_blank\" rel=\"noopener noreferrer\">Guinness World Records</a>"
+  },
+  {
+    "id": "414",
+    "theme": "DATES",
+    "question": "En quelle année le premier feu de circulation de l'histoire a-t-il été installé à Londres ?",
+    "reponse": 1868,
+    "complement": "Installé devant le Parlement britannique, il fonctionnait au gaz et disposait de bras mécaniques inspirés des signaux ferroviaires. Il a été retiré après seulement un mois, à la suite d'une explosion qui a blessé un policier. Source : <a href=\"https://www.smithsonianmag.com/history/when-street-light-first-came-london-disaster-ensued-180970965/\" target=\"_blank\" rel=\"noopener noreferrer\">Smithsonian Magazine</a>"
+  },
+  {
+    "id": "415",
+    "theme": "ECONOMIE",
+    "question": "Quelle est la durée de vie médiane d'une monnaie officielle d'État, en années, selon une étude couvrant la période 1850-2026 ?",
+    "reponse": 33,
+    "complement": "Une étude de la Banque des règlements internationaux a recensé 568 monnaies créées depuis 1850, dont seulement 163 sont encore en circulation. Les monnaies disparaissent notamment à la suite de changements politiques, de réformes monétaires ou d'épisodes d'inflation. Source : <a href=\"https://www.upside24.com/articles/568-monnaies-emises-depuis-1850-405-ont-disparu-l-euro-a-27-ans-face-a-la-median-529059\" target=\"_blank\" rel=\"noopener noreferrer\">Upside 24</a>"
+  },
+  {
+    "id": "416",
+    "theme": "SONDAGES",
+    "question": "Sur 100 Français interrogés en 2025, combien se déclarent superstitieux ?",
+    "reponse": 41,
+    "complement": "Cette proportion a progressé de 7 points depuis 2022. Elle atteint même 57 % chez les moins de 35 ans, contre 31 % chez les personnes de 50 ans et plus. Source : <a href=\"https://www.fdjunited.com/fr/presse/vendredi-13-les-francais-toujours-plus-supersticieux/\" target=\"_blank\" rel=\"noopener noreferrer\">FDJ UNITED – Enquête CSA Research 2025</a>"
+  },
+  {
+    "id": "417",
+    "theme": "RECORDS",
+    "question": "Quelle distance en kilomètres a parcouru le plus long éclair jamais enregistré et validé par l'Organisation météorologique mondiale ?",
+    "reponse": 829,
+    "complement": "Observé en 2017 aux États-Unis, cet éclair a été officiellement reconnu comme record mondial en 2025. Sa longueur équivaut approximativement à la distance entre Paris et Venise ! Source : <a href=\"https://wmo.int/fr/media/news/mega-eclairs-lomm-valide-un-nouveau-record-aux-etats-unis\" target=\"_blank\" rel=\"noopener noreferrer\">Organisation météorologique mondiale</a>"
+  },
+  {
+    "id": "418",
+    "theme": "DIVERTISSEMENT",
+    "question": "Combien de spectateurs payants ont assisté à la première séance publique du Cinématographe des frères Lumière ?",
+    "reponse": 33,
+    "complement": "Cette séance historique a eu lieu le 28 décembre 1895, au Salon indien du Grand Café à Paris. Les films projetés ne duraient alors qu'environ une minute. Source : <a href=\"https://www.larousse.fr/encyclopedie/divers/cin%C3%A9ma/33988\" target=\"_blank\" rel=\"noopener noreferrer\">Larousse – Histoire du cinéma</a>"
+  },
+  {
+    "id": "419",
+    "theme": "DATES",
+    "question": "En quelle année Roland Moreno a-t-il déposé le brevet à l'origine de la carte à puce ?",
+    "reponse": 1974,
+    "complement": "Le brevet français a été déposé le 25 mars par cet inventeur autodidacte. La première version de son invention était une carte à mémoire, sans microprocesseur. Source : <a href=\"https://www.inpi.fr/la-carte-puce-memoire-1974\" target=\"_blank\" rel=\"noopener noreferrer\">INPI – La carte à puce à mémoire</a>"
+  },
+  {
+    "id": "420",
+    "theme": "SCIENCES",
+    "question": "À quelle température en degrés Celsius le gallium fond-il ?",
+    "reponse": 29.76,
+    "complement": "Ce métal peut donc fondre dans la paume de la main ! Pourtant, son point d'ébullition dépasse 2 200 °C, ce qui lui donne une plage d'état liquide exceptionnellement vaste. Source : <a href=\"https://www.techniques-ingenieur.fr/actualite/articles/surprenant-gallium-25064/\" target=\"_blank\" rel=\"noopener noreferrer\">Technique ingénieur</a>"
+  },
+  {
+    "id": "421",
+    "theme": "SONDAGES",
+    "question": "Sur 100 personnes interrogées en France, combien déclarent qu'il leur arrive de parler à leurs plantes d'intérieur ?",
+    "reponse": 33,
+    "complement": "Cette habitude concerne 48 % des 18-24 ans, contre seulement 20 % des personnes de 65 ans et plus. 19% ont également donné un nom à ces plantes. Source : <a href=\"https://www.opinion-way.com/wp-content/uploads/2025/01/OpinionWay-pour-lOHF-Les-plantes-dinterieur-la-nouvelle-therapie-Aout-2021.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">OpinionWay – Les plantes d'intérieur, la nouvelle thérapie ?</a>"
   }
 ]
