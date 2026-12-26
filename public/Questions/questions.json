@@ -2945,5 +2945,54 @@
     "question": "Sur 100 personnes interrogées en France, combien déclarent qu'il leur arrive de parler à leurs plantes d'intérieur ?",
     "reponse": 33,
     "complement": "Cette habitude concerne 48 % des 18-24 ans, contre seulement 20 % des personnes de 65 ans et plus. 19% ont également donné un nom à ces plantes. Source : <a href=\"https://www.opinion-way.com/wp-content/uploads/2025/01/OpinionWay-pour-lOHF-Les-plantes-dinterieur-la-nouvelle-therapie-Aout-2021.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">OpinionWay – Les plantes d'intérieur, la nouvelle thérapie ?</a>"
+  },
+  {
+    "id": "422",
+    "theme": "RECORDS",
+    "question": "Combien de cuillères Abolfazl Saber Mokhtari a-t-il réussi à maintenir en équilibre sur son corps pour établir un record du monde en janvier 2025 ?",
+    "reponse": 96,
+    "complement": "Ce record a été établi le 23 janvier 2025 à Karaj, en Iran. Une performance qui nécessite de trouver un point d'équilibre pour chacune des cuillères ! Source : <a href=\"https://www.guinnessworldrecords.com/world-records/103131-most-spoons-balanced-on-the-body\" target=\"_blank\" rel=\"noopener noreferrer\">Guinness World Records</a>"
+  },
+  {
+    "id": "423",
+    "theme": "GEOGRAPHIE",
+    "question": "Combien d'îles sont recensées en Suède ?",
+    "reponse": 267570,
+    "complement": "Seulement 984 d'entre elles étaient alors recensées comme habitées. Le décompte inclut de très petites îles, selon les critères statistiques suédois. Source : <a href=\"https://www.scb.se/en/finding-statistics/statistics-by-subject-area/housing-construction-and-building/land-use/land-use-in-proximity-to-shoreline/pong/statistical-news/coast-shores-and-islands-in-sweden-2013\" target=\"_blank\" rel=\"noopener noreferrer\">Statistics Sweden</a>"
+  },
+  {
+    "id": "424",
+    "theme": "RECORDS",
+    "question": "Combien de strass ont été appliqués sur le corps de Holly Murray pour établir son record du monde en janvier 2025 ?",
+    "reponse": 74880,
+    "complement": "Cette maquilleuse britannique a réalisé cette performance sur le plateau de l'émission italienne Lo Show Dei Record, à Milan. La pose a nécessité 15 heures de travail avec l'aide d'une équipe. Source : <a href=\"https://www.guinnessworldrecords.com/world-records/most-rhinestones-on-body\" target=\"_blank\" rel=\"noopener noreferrer\">Guinness World Records</a>"
+  },
+  {
+    "id": "425",
+    "theme": "SCIENCES",
+    "question": "Combien de minutes Phobos, le satellite naturel de Mars, met-il pour effectuer une révolution complète autour de la planète ?",
+    "reponse": 459,
+    "complement": "Phobos boucle son orbite en 7 heures et 39 minutes. Il tourne si rapidement autour de Mars qu'il effectue environ trois révolutions pendant une journée martienne. Source : <a href=\"https://science.nasa.gov/resource/phobos-in-orbit-around-mars/\" target=\"_blank\" rel=\"noopener noreferrer\">NASA – Phobos in Orbit around Mars</a>"
+  },
+  {
+    "id": "426",
+    "theme": "IMPROBABLE",
+    "question": "Combien de mains différentes de cinq cartes peut-on former avec un jeu standard de 52 cartes ?",
+    "reponse": 2598960,
+    "complement": "Comme l'ordre de réception des cartes ne change pas une main, le calcul repose sur les combinaisons de 5 cartes parmi 52 : C(52,5). Source : <a href=\"https://www.maths-cours.fr/exercices/denombrement-poker/\" target=\"_blank\" rel=\"noopener noreferrer\">Dénombrement au poker – Maths-cours.fr</a>"
+  },
+  {
+    "id": "428",
+    "theme": "RECORDS",
+    "question": "Combien de blocs Jenga ont été empilés sur un seul bloc placé verticalement pour établir le record du monde en juillet 2025 ?",
+    "reponse": 4881,
+    "complement": "Le Canadien Abbetjes Meindert de Boer a réalisé cette performance à St. Catharines, en Ontario, le 24 juillet 2025. L'empilement a nécessité plus de six heures de travail et plus de 90 boîtes de Jenga. Source : <a href=\"https://www.guinnessworldrecords.com/world-records/500643-most-jenga-blocks-stacked-on-one-vertical-jenga-block\" target=\"_blank\" rel=\"noopener noreferrer\">Guinness World Records</a>"
+  },
+  {
+    "id": "429",
+    "theme": "DATES",
+    "question": "En quelle année le premier nom de domaine Internet de l'histoire a-t-il été enregistré ?",
+    "reponse": 1985,
+    "complement": "Le nom symbolics.com a été enregistré le 15 mars 1985 par la société américaine Symbolics Computer Corporation, avant même l'apparition du Web tel qu'on le connaît aujourd'hui. Source : <a href=\"https://www.guinnessworldrecords.com/world-records/first-registered-domain-name\" target=\"_blank\" rel=\"noopener noreferrer\">Guinness World Records – First registered domain name</a>"
   }
 ]
